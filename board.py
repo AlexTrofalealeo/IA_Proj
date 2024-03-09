@@ -1,16 +1,44 @@
 import pygame
 
 SQUARE_SIZE = 80
-BOARD_SIZE = 8
 GRAY = (220, 220, 220)
 LIGHT_BLUE = (173, 216, 230)
 WHITE = (255, 255, 255)
 
-def draw_board(window):
-    for i in range(BOARD_SIZE):
-        for j in range(BOARD_SIZE):
-            color = GRAY
-            if (i == 0 or i == BOARD_SIZE - 1) or (j == 0 or j == BOARD_SIZE - 1):
+class Board:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+        self.border = []
+        self.valid_pos = []
+
+def draw_board1(window):
+    board = Board(6, 6)
+    board.valid_pos = [ (1,1), (2,1), (3,1), (4,1), (5,1), (6,1), 
+                  (1,2), (2,2), (3,2), (4,2), (5,2), (6,2),
+                  (1,3), (2,3), (3,3), (4,3), (5,3), (6,3),
+                  (1,4), (2,4), (3,4), (4,4), (5,4), (6,4),
+                  (1,5), (2,5), (3,5), (4,5), (5,5), (6,5),
+                  (1,6), (2,6), (3,6), (4,6), (5,6), (6,6),]
+    return board
+
+def draw_board2(window):
+    board = Board(5, 5)
+    board.valid_pos = [        (2,1), (3,1), (4,1), 
+                                      (3,2), 
+                        (1,3), (2,3), (3,3), (4,3), (5,3),
+                        (1,4), (2,4), (3,4), (4,4), (5,4) ]
+    return board
+
+def draw_board(window, board):
+    for i in range(window.get_width() // SQUARE_SIZE):
+        for j in range(window.get_height() // SQUARE_SIZE):
+            if (i,j) in board.valid_pos:
+                color = GRAY
+            elif any((i+x,j+y) in board.valid_pos for x in range(-1,2) for y in range(-1,2)):
                 color = LIGHT_BLUE
+                board.border.append((i, j))
+            else:
+                color = WHITE
             pygame.draw.rect(window, color, (i * SQUARE_SIZE, j * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
             pygame.draw.rect(window, WHITE, (i * SQUARE_SIZE, j * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 1)
