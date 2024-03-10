@@ -19,8 +19,8 @@ def build_level1(window, game):
 
 def build_level2(window, game):
     game.board = board.draw_board2(window)
-    game.atom = [molecules.Molecule(4, 4, "H")]
-    game.free_molecules = [molecules.Molecule(2, 1, "H"), molecules.Molecule(4, 1, "H"), molecules.Molecule(1, 3, "N", 3)]
+    game.atom = [molecules.Molecule(1, 3, "H")]
+    game.free_molecules = [molecules.Molecule(2, 1, "H"), molecules.Molecule(4, 1, "H"), molecules.Molecule(4, 4, "N", 3)]
     game.objective = {"N":1, "H":3}
     return play(window, game)
 
