@@ -17,6 +17,9 @@ def draw_cross(window, i, j, c_sz):
     pygame.draw.line(window, (255, 0, 0), ((i - c_sz) * SQUARE_SIZE, j * SQUARE_SIZE), ((i + c_sz) * SQUARE_SIZE, j * SQUARE_SIZE), 5)
     pygame.draw.line(window, (255, 0, 0), (i * SQUARE_SIZE, (j - c_sz) * SQUARE_SIZE), (i * SQUARE_SIZE, (j + c_sz) * SQUARE_SIZE), 5)
 
+def draw_circle(window, i, j, c_sz):
+    pygame.draw.circle(window, (0, 0, 255), (i*SQUARE_SIZE,j*SQUARE_SIZE) ,c_sz*SQUARE_SIZE/2, 6)
+
 def draw_board1(window):
     board = Board(6, 6)
     board.valid_pos = [ (1,1), (2,1), (3,1), (4,1), (5,1), (6,1), 
@@ -49,5 +52,7 @@ def draw_board(window, board):
                 color = WHITE
             pygame.draw.rect(window, color, (i * SQUARE_SIZE, j * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
             pygame.draw.rect(window, WHITE, (i * SQUARE_SIZE, j * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 1)
+    if(board.level==1): draw_circle(window,5,4,0.2)
     if(board.level==2): draw_cross(window,5,4,0.2)
+
     
