@@ -11,6 +11,11 @@ class Board:
         self.height = height
         self.border = []
         self.valid_pos = []
+        self.level=0
+        
+def draw_cross(window, i, j, c_sz):
+    pygame.draw.line(window, (255, 0, 0), ((i - c_sz) * SQUARE_SIZE, j * SQUARE_SIZE), ((i + c_sz) * SQUARE_SIZE, j * SQUARE_SIZE), 5)
+    pygame.draw.line(window, (255, 0, 0), (i * SQUARE_SIZE, (j - c_sz) * SQUARE_SIZE), (i * SQUARE_SIZE, (j + c_sz) * SQUARE_SIZE), 5)
 
 def draw_board1(window):
     board = Board(6, 6)
@@ -20,6 +25,7 @@ def draw_board1(window):
                   (1,4), (2,4), (3,4), (4,4), (5,4), (6,4),
                   (1,5), (2,5), (3,5), (4,5), (5,5), (6,5),
                   (1,6), (2,6), (3,6), (4,6), (5,6), (6,6),]
+    board.level=1
     return board
 
 def draw_board2(window):
@@ -28,6 +34,7 @@ def draw_board2(window):
                                       (3,2), 
                         (1,3), (2,3), (3,3), (4,3), (5,3),
                         (1,4), (2,4), (3,4), (4,4), (5,4) ]
+    board.level=2
     return board
 
 def draw_board(window, board):
@@ -42,3 +49,5 @@ def draw_board(window, board):
                 color = WHITE
             pygame.draw.rect(window, color, (i * SQUARE_SIZE, j * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
             pygame.draw.rect(window, WHITE, (i * SQUARE_SIZE, j * SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE), 1)
+    if(board.level==2): draw_cross(window,5,4,0.2)
+    
