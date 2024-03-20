@@ -20,10 +20,10 @@ def main():
         #GAME OVER
         pygame.quit()
         sys.exit()
-    if not game.build_level2(window, game_st):
+    """ if not game.build_level2(window, game_st):
         #GAME OVER
         pygame.quit()
-        sys.exit()
+        sys.exit() """
     #SUCCESS
     pygame.quit()
     sys.exit()

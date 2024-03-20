@@ -15,48 +15,62 @@ class Molecule:
         self.y = y
         self.conn_points = conn_points
         self.name = name
-        self.top_conn = False
-        self.bottom_conn = False
-        self.left_conn = False
-        self.right_conn = False
+        self.adj = []
+        self.visited = False
+        self.root_conn = 0
 
+def draw(window, atom, molecules):
+    atom.visited = True
+    for m in molecules:
+        draw_molecule(window, m, RADIUS//8)
+        for c in m.adj:
+            draw_connection(window, m, c)
+    draw_molecule(window, atom, RADIUS//5)
+    for a in atom.adj:
+        draw_connection(window, atom, a)
+        if not a.visited:
+            draw_atom(window, a)
+    atom.visited = False
 
-def draw_molecules(window, molecules):
-    for mol in molecules:
-        mol_color = atom_colors.get(mol.name)
+def draw_atom(window, atom):
+    atom.visited = True
+    draw_molecule(window, atom, RADIUS//8)
+    for a in atom.adj:
+        draw_connection(window, atom, a)
+        if not a.visited:
+            draw_atom(window, a)
+    atom.visited = False
 
-        # Draw mol
-        pygame.draw.circle(window, mol_color, (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2), RADIUS)
+def draw_molecule(window, mol, border):
+    mol_color = atom_colors.get(mol.name)
 
-        # Draw border
-        if molecules[0]==mol:
-            border = (RADIUS) // 5
-        else:
-            border = (RADIUS) // 8
-        pygame.draw.circle(window, (0, 0, 0), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2), RADIUS + 1, border)
+    # Draw mol
+    pygame.draw.circle(window, mol_color, (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2), RADIUS)
+    
+    # Draw border
+    pygame.draw.circle(window, (0, 0, 0), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2), RADIUS + 1, border)
 
-        # Draw atom connections
-        if mol.top_conn:
-            pygame.draw.rect(window, (0, 0, 0), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 - (((RADIUS) // 8) // 2), mol.y * SQUARE_SIZE, (RADIUS) // 8, SQUARE_SIZE // 6 + 1))
-        if mol.bottom_conn:
-            pygame.draw.rect(window, (0, 0, 0), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 - (((RADIUS) // 8) // 2), mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 + RADIUS, (RADIUS) // 8, SQUARE_SIZE // 6 + 1))
-        if mol.left_conn:
-            pygame.draw.rect(window, (0, 0, 0), (mol.x * SQUARE_SIZE, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 - (((RADIUS) // 8) // 2), SQUARE_SIZE // 6 + 1, (RADIUS) // 8))
-        if mol.right_conn:
-            pygame.draw.rect(window, (0, 0, 0), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 + RADIUS, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 - (((RADIUS) // 8) // 2), SQUARE_SIZE // 6 + 1, (RADIUS) // 8))
+    # Draw letter
+    font = pygame.font.Font(None, SQUARE_SIZE // 2)
+    text_surface = font.render(mol.name, True, (0, 0, 0))
+    text_rect = text_surface.get_rect(center=(mol.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2))
+    window.blit(text_surface, text_rect)
 
+    for i in range(mol.conn_points):
+        angle = i * (360 / mol.conn_points)  # Calculate angle for each connection
+        angle_rad = math.radians(angle)  # Convert angle to radians
+        offset_x = int((RADIUS ) * math.cos(angle_rad))  # Calculate x offset
+        offset_y = int((RADIUS ) * math.sin(angle_rad))  # Calculate y offset
+        pygame.draw.circle(window, (255, 255, 255), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_x, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_y), SQUARE_SIZE // 10)  # Draw white circle
+        pygame.draw.circle(window, (0, 0, 0), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_x, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_y), SQUARE_SIZE // 10 + 1, (SQUARE_SIZE // 10) // 3)  # Draw border
+    
+def draw_connection(window, mol1, mol2):
+    if mol1.x==mol2.x+1 and mol1.y==mol2.y: # 2-1
+        pygame.draw.line(window, (0, 0, 0), (mol1.x * SQUARE_SIZE + SQUARE_SIZE // 2 - RADIUS, mol1.y * SQUARE_SIZE + SQUARE_SIZE // 2), (mol2.x * SQUARE_SIZE + SQUARE_SIZE // 2 + RADIUS, mol2.y * SQUARE_SIZE + SQUARE_SIZE // 2), 3)
+    elif mol1.x==mol2.x-1 and mol1.y==mol2.y: #1-2
+        pygame.draw.line(window, (0, 0, 0), (mol1.x * SQUARE_SIZE + SQUARE_SIZE // 2 + RADIUS, mol1.y * SQUARE_SIZE + SQUARE_SIZE // 2), (mol2.x * SQUARE_SIZE + SQUARE_SIZE // 2 - RADIUS, mol2.y * SQUARE_SIZE + SQUARE_SIZE // 2), 3)
+    elif mol1.y==mol2.y+1 and mol1.x==mol2.x: #1v2
+        pygame.draw.line(window, (0, 0, 0), (mol1.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol1.y * SQUARE_SIZE + SQUARE_SIZE // 2 - RADIUS), (mol2.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol2.y * SQUARE_SIZE + SQUARE_SIZE // 2 + RADIUS), 3)
+    elif mol1.y==mol2.y-1 and mol1.x==mol2.x: #1^2
+        pygame.draw.line(window, (0, 0, 0), (mol1.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol1.y * SQUARE_SIZE + SQUARE_SIZE // 2 + RADIUS), (mol2.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol2.y * SQUARE_SIZE + SQUARE_SIZE // 2 - RADIUS), 3)
 
-        for i in range(mol.conn_points):
-            angle = i * (360 / mol.conn_points)  # Calculate angle for each connection
-            angle_rad = math.radians(angle)  # Convert angle to radians
-            offset_x = int((RADIUS ) * math.cos(angle_rad))  # Calculate x offset
-            offset_y = int((RADIUS ) * math.sin(angle_rad))  # Calculate y offset
-            pygame.draw.circle(window, (255, 255, 255), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_x, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_y), SQUARE_SIZE // 10)  # Draw white circle
-            pygame.draw.circle(window, (0, 0, 0), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_x, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_y), SQUARE_SIZE // 10 + 1, (SQUARE_SIZE // 10) // 3)  # Draw border
-
-
-        # Draw letter
-        font = pygame.font.Font(None, SQUARE_SIZE // 2)
-        text_surface = font.render(mol.name, True, (0, 0, 0))
-        text_rect = text_surface.get_rect(center=(mol.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2))
-        window.blit(text_surface, text_rect)
