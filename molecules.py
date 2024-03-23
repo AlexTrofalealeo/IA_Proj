@@ -10,12 +10,12 @@ atom_colors = {"O" : (100,149,237),
                "C" : (255,255,102)}
 
 class Molecule:
-    def __init__(self, x, y, name="O", conn_points=1):
+    def __init__(self, x, y, name, conn_points=1, adj=None):
         self.x = x
         self.y = y
-        self.conn_points = conn_points
         self.name = name
-        self.adj = []
+        self.conn_points = conn_points
+        self.adj = adj if adj is not None else []
         self.visited = False
         self.root_conn = 0
 

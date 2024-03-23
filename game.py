@@ -5,29 +5,69 @@ import molecules
 
 class Game:
     def __init__(self):
-        self.board = board.Board(0,0)
-        self.atom = molecules.Molecule(0,0)
+        self.board = None
+        self.atom = None
         self.free_molecules = []
-        self.objective = []
+        self.objective = None
+
+def reset_visited(atom):
+    for x in atom.adj:
+        x.visited=False
+
+def test_objective(atom, objective):
+    val = False
+    if atom.name != objective.name:
+        return False
+    if len(atom.adj) != len(objective.adj):
+        return False
+    for b in objective.adj:
+        for a in atom.adj:
+            val = adjacent_test_objective(a, b)
+            if val:
+                a.visited=True
+                break
+        if not val:
+            reset_visited(atom)
+            return False
+    reset_visited(atom)
+    return True
+
+def adjacent_test_objective(atom, objective):
+    val = False
+    if atom.name != objective.name or atom.visited == True:
+        return False
+    if len(atom.adj)-1 != len(objective.adj):
+        return False
+    for b in objective.adj:
+        for a in atom.adj:
+            val = adjacent_test_objective(a, b)
+            if val:
+                a.visited=True
+                break
+        if not val:
+            reset_visited(atom)
+            return False
+    reset_visited(atom)
+    return True
 
 def build_level1(window, game):
     game.board = board.draw_board1()
     game.atom = molecules.Molecule(4, 4, "O", 2)
-    game.free_molecules = [molecules.Molecule(1, 1, "H"), molecules.Molecule(6, 6, "H"), molecules.Molecule(1, 4, "N",2)]
-    game.objective = {"O":1, "H":2}
+    game.free_molecules = [molecules.Molecule(1, 1, "H"), molecules.Molecule(6, 6, "H")]
+    game.objective = molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])
     return play(window, game)
 
 def build_level2(window, game):
     game.board = board.draw_board2()
     game.atom = molecules.Molecule(1, 3, "H")
     game.free_molecules = [molecules.Molecule(2, 1, "H"), molecules.Molecule(4, 1, "H"), molecules.Molecule(4, 4, "N", 3)]
-    game.objective = {"N":1, "H":3}
+    game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"N", 0, [molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])])
     return play(window, game)
 
 def play(window, game):
     while True:
-        """ if {atom.name: sum(1 for a in game.atom if a.name == atom.name) for atom in game.atom} == game.objective:
-            return True """
+        if test_objective(game.atom, game.objective):
+            return True
         window.fill((255, 255, 255))
         board.draw_board(window, game.board)
         molecules.draw(window, game.atom, game.free_molecules)
@@ -39,66 +79,58 @@ def play(window, game):
                 sys.exit()
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_LEFT:
-                    if can_move("left", game.atom, game):
+                    if can_move(-1, 0, game.atom, game):
                         move_left(game.atom, game)
+                        check_overlap("left", game.atom, game)
                 elif event.key == pygame.K_RIGHT:
-                    if can_move("right", game.atom, game):
+                    if can_move(+1, 0, game.atom, game):
                         move_right(game.atom, game)
+                        check_overlap("right", game.atom, game)
                 elif event.key == pygame.K_UP:
-                    if can_move("up", game.atom, game):
+                    if can_move(0, -1, game.atom, game):
                         move_up(game.atom, game)
+                        check_overlap("up", game.atom, game)
                 elif event.key == pygame.K_DOWN:
-                    if can_move("down", game.atom, game):
+                    if can_move(0, 1, game.atom, game):
                         move_down(game.atom, game)
-"""
-! TODO - Verificar colisões com moleculas de um atomo após cross
-"""
-def can_move(dir, atom, game):
+                        check_overlap("down", game.atom, game)
+                molecular_bond(game.atom, game.free_molecules)
+
+def can_move(x, y, atom, game):
     atom.visited = True
-    if dir=="left":
-        #move_left(atom.copy(), game.copy())
-        if (atom.x-1,atom.y) in game.board.border:
-            atom.visited = False
-            return False
-        else:
-            for m in game.free_molecules:
-                if atom.x - 1 == m.x and atom.y == m.y:
-                    atom.visited = False
-                    return False
-    elif dir=="right":
-        if (atom.x+1,atom.y) in game.board.border:
-            atom.visited = False
-            return False
-        else:
-            for m in game.free_molecules:
-                if atom.x + 1 == m.x and atom.y == m.y:
-                    atom.visited = False
-                    return False
-    elif dir=="up":
-        if (atom.x,atom.y-1) in game.board.border:
-            atom.visited = False
-            return False
-        else:
-            for m in game.free_molecules:
-                if atom.x == m.x and atom.y - 1 == m.y:
-                    atom.visited = False
-                    return False
-    elif dir=="down":
-        if (atom.x,atom.y+1) in game.board.border:
-            atom.visited = False
-            return False
-        else:
-            for m in game.free_molecules:
-                if atom.x == m.x and atom.y + 1 == m.y:
+    if (atom.x+x,atom.y+y) in game.board.border:
+        atom.visited = False
+        return False
+    else:
+        for m in game.free_molecules:
+            if atom.x+x == m.x and atom.y+y == m.y:
+                if not can_move(x, y, m, game):
                     atom.visited = False
                     return False
     for a in atom.adj:
         if not a.visited:
-            if can_move(dir, a, game) == False:
+            if can_move(x, y, a, game) == False:
                 atom.visited = False
                 return False
     atom.visited = False
     return True
+
+def check_overlap(dir, atom, game):
+    atom.visited=True
+    for m in game.free_molecules:
+        if (atom.x,atom.y)==(m.x,m.y):
+            if dir == "left":
+                move_left(m, game)
+            elif dir == "right":
+                move_right(m, game)
+            elif dir == "up":
+                move_up(m, game)
+            elif dir == "down":
+                move_down(m, game)
+    for a in atom.adj:
+        if not a.visited:
+            check_overlap(dir, a, game)
+    atom.visited=False
 
 def compare_pos(mol1, mol2):
     if mol1.conn_points>0 and mol2.conn_points>0:
@@ -120,76 +152,56 @@ def compare_pos(mol1, mol2):
             return True
     return False
 
-def move_left(atom, game):
-    left_cross(atom, game)
+def molecular_bond(atom, free_molecules):
     atom.visited = True
-    adj_mol= []
-    atom.x -= 1
+    adj_mol = []
     for a in atom.adj:
         if not a.visited:
-            move_left(a, game)
-    for m in game.free_molecules:
+            molecular_bond(a, free_molecules)
+    for m in free_molecules:
         if compare_pos(atom,m):
             adj_mol.append(m)
     for m in adj_mol:
         atom.adj.append(m)
         m.adj.append(atom)
-        collect_molecules(m, game)
+        collect_molecules(m, free_molecules)
     adj_mol.clear()
+    atom.visited = False
+
+def move_left(atom, game):
+    left_cross(atom, game)
+    atom.visited = True
+    atom.x -= 1
+    for a in atom.adj:
+        if not a.visited:
+            move_left(a, game)
     atom.visited = False
 
 def move_right(atom, game):
     right_cross(atom, game)
     atom.visited = True
-    adj_mol= []
     atom.x += 1
     for a in atom.adj:
         if not a.visited:
             move_right(a, game)
-    for m in game.free_molecules:
-        if compare_pos(atom,m):
-            adj_mol.append(m)
-    for m in adj_mol:
-        atom.adj.append(m)
-        m.adj.append(atom)
-        collect_molecules(m, game)
-    adj_mol.clear()
     atom.visited = False
 
 def move_up(atom, game):
     up_cross(atom, game)
     atom.visited = True
-    adj_mol= []
     atom.y -= 1
     for a in atom.adj:
         if not a.visited:
             move_up(a, game)
-    for m in game.free_molecules:
-        if compare_pos(atom,m):
-            adj_mol.append(m)
-    for m in adj_mol:
-        atom.adj.append(m)
-        m.adj.append(atom)
-        collect_molecules(m, game)
-    adj_mol.clear()
     atom.visited = False
 
 def move_down(atom, game):
     down_cross(atom, game)
     atom.visited = True
-    adj_mol= []
     atom.y += 1
     for a in atom.adj:
         if not a.visited:
             move_down(a, game)
-    for m in game.free_molecules:
-        if compare_pos(atom,m):
-            adj_mol.append(m)
-    for m in adj_mol:
-        atom.adj.append(m)
-        m.adj.append(atom)
-        collect_molecules(m, game)
-    adj_mol.clear()
     atom.visited = False
 
 def left_cross(atom, game):
@@ -338,12 +350,12 @@ def release_molecules(mol, game):
                 release_molecules(m, game)
     mol.visited = False
 
-def collect_molecules(mol, game):
+def collect_molecules(mol, free_molecules):
     mol.visited = True
-    if mol in game.free_molecules:
-        game.free_molecules.remove(mol)
+    if mol in free_molecules:
+        free_molecules.remove(mol)
         mol.root_conn += 1
     for m in mol.adj:
         if not m.visited:
-            collect_molecules(m, game)
+            collect_molecules(m, free_molecules)
     mol.visited = False
