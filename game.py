@@ -52,14 +52,16 @@ def adjacent_test_objective(atom, objective):
 
 def build_level1(window, game):
     game.board = board.draw_board1()
-    game.atom = molecules.Molecule(4, 4, "O", 2)
-    game.free_molecules = [molecules.Molecule(1, 1, "H"), molecules.Molecule(6, 6, "H")]
-    game.objective = molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])
+    game.atom = molecules.Molecule(4, 4, "H", 1)
+    game.atom.root_conn=-1
+    game.free_molecules = [molecules.Molecule(1, 1, "O",2), molecules.Molecule(6, 6, "H")]
+    game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H")])])
     return play(window, game)
 
 def build_level2(window, game):
     game.board = board.draw_board2()
     game.atom = molecules.Molecule(1, 3, "H")
+    game.atom.root_conn=-1
     game.free_molecules = [molecules.Molecule(2, 1, "H"), molecules.Molecule(4, 1, "H"), molecules.Molecule(4, 4, "N", 3)]
     game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"N", 0, [molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])])
     return play(window, game)
@@ -98,21 +100,45 @@ def play(window, game):
 
 def can_move(x, y, atom, game):
     atom.visited = True
+    #check border collisions
     if (atom.x+x,atom.y+y) in game.board.border:
         atom.visited = False
         return False
-    else:
-        for m in game.free_molecules:
-            if atom.x+x == m.x and atom.y+y == m.y:
-                if not can_move(x, y, m, game):
-                    atom.visited = False
-                    return False
+    #check free molecules push
+    for m in game.free_molecules:
+        if atom.x+x == m.x and atom.y+y == m.y:
+            if not can_move(x, y, m, game):
+                atom.visited = False
+                return False
+    #check rotation possibility
+    if check_rotation(x,y,atom,game):
+        if atom.root_conn==-1 and len(atom.adj)>1:
+                atom.visited = False
+                return False
+        elif not single_adjacency(atom):
+            atom.visited = False
+            return False
+        atom.visited=True
+    #test can_move with adjacent molecules
     for a in atom.adj:
         if not a.visited:
-            if can_move(x, y, a, game) == False:
+            if not can_move(x, y, a, game):
                 atom.visited = False
                 return False
     atom.visited = False
+    return True
+
+def single_adjacency(atom):
+    atom.visited = True
+    if len(atom.adj)>2:
+        atom.visited=False
+        return False
+    for a in atom.adj:
+        if not a.visited:
+            if not single_adjacency(a):
+                atom.visited=False
+                return False
+    atom.visited=False
     return True
 
 def check_overlap(dir, atom, game):
@@ -169,7 +195,10 @@ def molecular_bond(atom, free_molecules):
     atom.visited = False
 
 def move_left(atom, game):
-    left_cross(atom, game)
+    if check_rotation(-1,0,atom,game):
+        rotate(atom, (atom.x-1,atom.y))
+        return
+    cut("left", atom, game)
     atom.visited = True
     atom.x -= 1
     for a in atom.adj:
@@ -178,7 +207,10 @@ def move_left(atom, game):
     atom.visited = False
 
 def move_right(atom, game):
-    right_cross(atom, game)
+    if check_rotation(1,0,atom,game):
+        rotate(atom, (atom.x+1,atom.y))
+        return
+    cut("right", atom, game)
     atom.visited = True
     atom.x += 1
     for a in atom.adj:
@@ -187,7 +219,10 @@ def move_right(atom, game):
     atom.visited = False
 
 def move_up(atom, game):
-    up_cross(atom, game)
+    if check_rotation(0,-1,atom,game):
+        rotate(atom, (atom.x,atom.y-1))
+        return
+    cut("up", atom, game)
     atom.visited = True
     atom.y -= 1
     for a in atom.adj:
@@ -196,7 +231,10 @@ def move_up(atom, game):
     atom.visited = False
 
 def move_down(atom, game):
-    down_cross(atom, game)
+    if check_rotation(0,1,atom,game):
+        rotate(atom, (atom.x,atom.y+1))
+        return
+    cut("down", atom, game)
     atom.visited = True
     atom.y += 1
     for a in atom.adj:
@@ -204,17 +242,29 @@ def move_down(atom, game):
             move_down(a, game)
     atom.visited = False
 
-def left_cross(atom, game):
+def cut(dir, atom, game):
+    if dir=="left": #left
+        c1=1
+        c2=3
+    elif dir=="right": #right
+        c1=0
+        c2=2
+    elif dir=="up": #up
+        c1=2
+        c2=3
+    elif dir=="down": #down
+        c1=0
+        c2=1
     atom.visited = True
     rem = None
     for cross in game.board.cross:
-        if (atom.x,atom.y) == cross[1]:
+        if (atom.x,atom.y) == cross[c1]:
             for a in atom.adj:
-                if (a.x,a.y) == cross[3]:
+                if (a.x,a.y) == cross[c2]:
                     rem = a
                 else:
                     if not a.visited:
-                        left_cross(a, game)
+                        cut(dir, a, game)
             if rem is not None:
                 atom.adj.remove(rem)
                 rem.adj.remove(atom)
@@ -222,13 +272,13 @@ def left_cross(atom, game):
                 atom.conn_points+=1
                 release_molecules(rem, game)
                 rem = None      
-        elif (atom.x,atom.y) == cross[3]:
+        elif (atom.x,atom.y) == cross[c2]:
             for a in atom.adj:
-                if (a.x,a.y) == cross[1]:
+                if (a.x,a.y) == cross[c1]:
                     rem = a
                 else:
                     if not a.visited:
-                        left_cross(a, game)
+                        cut(dir, a, game)
             if rem is not None:
                 atom.adj.remove(rem)
                 rem.adj.remove(atom)
@@ -238,108 +288,40 @@ def left_cross(atom, game):
                 rem = None
     atom.visited = False
 
-def right_cross(atom, game):
-    atom.visited = True
-    rem = None
-    for cross in game.board.cross:
-        if (atom.x,atom.y) == cross[0]:
+def check_rotation(x, y, atom, game):
+    if x==-1: #left
+        c1=1
+        c2=3
+    elif x==1: #right
+        c1=0
+        c2=2
+    elif y==-1: #up
+        c1=2
+        c2=3
+    elif y==1: #down
+        c1=0
+        c2=1
+    for circle in game.board.circle:
+        if (atom.x,atom.y) == circle[c1]:
             for a in atom.adj:
-                if (a.x,a.y) == cross[2]:
-                    rem = a
-                else:
-                    if not a.visited:
-                        right_cross(a, game)
-            if rem is not None:
-                atom.adj.remove(rem)
-                rem.adj.remove(atom)
-                rem.conn_points+=1
-                atom.conn_points+=1
-                release_molecules(rem, game)
-                rem = None      
-        elif (atom.x,atom.y) == cross[2]:
+                if (a.x,a.y) == circle[c2]:
+                    return True
+        elif (atom.x,atom.y) == circle[c2]:
             for a in atom.adj:
-                if (a.x,a.y) == cross[0]:
-                    rem = a
-                else:
-                    if not a.visited:
-                        right_cross(a, game)
-            if rem is not None:
-                atom.adj.remove(rem)
-                rem.adj.remove(atom)
-                rem.conn_points+=1
-                atom.conn_points+=1
-                release_molecules(rem, game)
-                rem = None
-    atom.visited = False
+                if (a.x,a.y) == circle[c1]:
+                    return True
+    return False
 
-def up_cross(atom, game):
+def rotate(atom, pos):
     atom.visited = True
-    rem = None
-    for cross in game.board.cross:
-        if (atom.x,atom.y) == cross[2]:
-            for a in atom.adj:
-                if (a.x,a.y) == cross[3]:
-                    rem = a
-                else:
-                    if not a.visited:
-                        up_cross(a, game)
-            if rem is not None:
-                atom.adj.remove(rem)
-                rem.adj.remove(atom)
-                rem.conn_points+=1
-                atom.conn_points+=1
-                release_molecules(rem, game)
-                rem = None      
-        elif (atom.x,atom.y) == cross[3]:
-            for a in atom.adj:
-                if (a.x,a.y) == cross[2]:
-                    rem = a
-                else:
-                    if not a.visited:
-                        up_cross(a, game)
-            if rem is not None:
-                atom.adj.remove(rem)
-                rem.adj.remove(atom)
-                rem.conn_points+=1
-                atom.conn_points+=1
-                release_molecules(rem, game)
-                rem = None
+    new_pos = (atom.x,atom.y)
+    (atom.x,atom.y) = pos
+    for a in atom.adj:
+        if not a.visited:
+            rotate(a, new_pos)
+            break
     atom.visited = False
-
-def down_cross(atom, game):
-    atom.visited = True
-    rem = None
-    for cross in game.board.cross:
-        if (atom.x,atom.y) == cross[0]:
-            for a in atom.adj:
-                if (a.x,a.y) == cross[1]:
-                    rem = a
-                else:
-                    if not a.visited:
-                        down_cross(a, game)
-            if rem is not None:
-                atom.adj.remove(rem)
-                rem.adj.remove(atom)
-                rem.conn_points+=1
-                atom.conn_points+=1
-                release_molecules(rem, game)
-                rem = None      
-        elif (atom.x,atom.y) == cross[1]:
-            for a in atom.adj:
-                if (a.x,a.y) == cross[0]:
-                    rem = a
-                else:
-                    if not a.visited:
-                        down_cross(a, game)
-            if rem is not None:
-                atom.adj.remove(rem)
-                rem.adj.remove(atom)
-                rem.conn_points+=1
-                atom.conn_points+=1
-                release_molecules(rem, game)
-                rem = None
-    atom.visited = False
-
+        
 def release_molecules(mol, game):
     mol.visited = True
     mol.root_conn -= 1
