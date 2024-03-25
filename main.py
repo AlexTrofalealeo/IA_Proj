@@ -5,6 +5,7 @@ import game
 # Constants
 WIDTH = 1500
 HEIGHT = 700
+BUTTON_WIDTH = 200
 
 # Initialize Pygame
 pygame.init()
