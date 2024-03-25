@@ -89,21 +89,16 @@ def post_game_screen():
                      (HEIGHT // 2) <= event.pos[1] <= (HEIGHT // 2 + BUTTON_HEIGHT):
                     return "next"
 
-
-
 # Main function
 def main():
     if not main_menu():
         pygame.quit()
         sys.exit()
-
  
     game_st = game.Game()
     level = 1
 
-   
     while True:
-    
         if level == 1:
             if game.build_level1(window, game_st):
                 action = post_game_screen()
@@ -114,6 +109,7 @@ def main():
                 else:
                     pygame.quit()
                     sys.exit()
+                    
         elif level == 2:
             if game.build_level2(window, game_st):
                 action = post_game_screen()
@@ -124,8 +120,20 @@ def main():
                 else:
                     pygame.quit()
                     sys.exit()
+
         elif level == 3:
             if game.build_level3(window, game_st):
+                action = post_game_screen()
+                if action == "restart":
+                    continue 
+                elif action == "next":
+                    level = 4  
+                else:
+                    pygame.quit()
+                    sys.exit()
+
+        elif level == 4:
+            if game.build_level4(window, game_st):
                 action = post_game_screen()
                 if action == "restart":
                     continue 

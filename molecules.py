@@ -18,6 +18,10 @@ class Molecule:
         self.adj = adj if adj is not None else []
         self.visited = False
         self.root_conn = 0
+        self.electron_angle = 0
+
+def get_rotation_speed(num_electrons):
+  return 1 / num_electrons
 
 def draw(window, atom, molecules):
     atom.visited = True
@@ -57,12 +61,15 @@ def draw_molecule(window, mol, border):
     window.blit(text_surface, text_rect)
 
     for i in range(mol.conn_points):
-        angle = i * (360 / mol.conn_points)  # Calculate angle for each connection
-        angle_rad = math.radians(angle)  # Convert angle to radians
+        electron_angle = mol.electron_angle + i * (360 / mol.conn_points)
+        angle_rad = math.radians(electron_angle)
         offset_x = int((RADIUS ) * math.cos(angle_rad))  # Calculate x offset
         offset_y = int((RADIUS ) * math.sin(angle_rad))  # Calculate y offset
         pygame.draw.circle(window, (255, 255, 255), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_x, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_y), SQUARE_SIZE // 10)  # Draw white circle
         pygame.draw.circle(window, (0, 0, 0), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_x, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_y), SQUARE_SIZE // 10 + 1, (SQUARE_SIZE // 10) // 3)  # Draw border
+
+        mol.electron_angle += get_rotation_speed(mol.conn_points)
+
     
 def draw_connection(window, mol1, mol2):
     if mol1.x==mol2.x+1 and mol1.y==mol2.y: # 2-1

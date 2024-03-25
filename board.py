@@ -9,6 +9,7 @@ RED = (255, 0, 0)
 LIGHT_RED = (245, 105, 105)
 GREEN = (0, 213, 0)
 YELLOW = (245, 226, 105) 
+BLACK = (44, 46, 46)
 
 class Board:
     def __init__(self, width, height):
@@ -48,6 +49,31 @@ def draw_board1():
     return board
 
 def draw_board2():
+    board = Board(8, 5)
+
+    board.valid_pos = [                      (4,1),(5,1),(6,1),
+                               (2,2), (3,2), (4,2),(5,2),(6,2),(7,2),
+                                             (4,3),(5,3),(6,3)]
+    
+    board.level=2
+    return board
+
+def draw_board3():
+    board = Board(7, 7)
+
+    board.valid_pos = [ (1,1), (2,1), (3,1),
+                        (1,2), (2,2), (3,2),
+                                      (3,3),
+                        (1,4), (2,4), (3,4), (4,4),
+                        (1,5), (2,5), (3,5), (4,5)]
+    
+    board.circle = [[(2,4), (3,4),
+                     (2,5), (3,5)]]
+
+    board.level=3
+    return board
+
+def draw_board4():
     board = Board(5, 5)
     board.valid_pos = [        (2,1), (3,1), (4,1), 
                                       (3,2), 
@@ -55,19 +81,7 @@ def draw_board2():
                         (1,4), (2,4), (3,4), (4,4), (5,4) ]
     board.cross = [[(4,3), (5,3),
                     (4,4), (5,4)]]
-    board.level=2
-    return board
-
-def draw_board3():
-    board = Board(7, 7)
-    board.valid_pos = [ (1,1), (2,1), (3,1),
-                        (1,2), (2,2), (3,2),
-                                      (3,3),
-                        (1,4), (2,4), (3,4), (4,4),
-                        (1,5), (2,5), (3,5), (4,5)]
-    board.circle = [[(2,4), (3,4),
-                     (2,5), (3,5)]]
-    board.level=3
+    board.level=4
     return board
 
 def draw_board(window, board):
@@ -79,6 +93,7 @@ def draw_board(window, board):
                 if (board.level == 1): color = YELLOW
                 if (board.level == 2): color = LIGHT_RED
                 if (board.level == 3): color = LIGHT_BLUE
+                if (board.level == 4): color = BLACK
                 board.border.append((i, j))
             else:
                 color = WHITE
