@@ -105,7 +105,7 @@ def main():
     while True:
     
         if level == 1:
-            if not game.build_level1(window, game_st):
+            if game.build_level1(window, game_st):
                 action = post_game_screen()
                 if action == "restart":
                     continue 
@@ -115,7 +115,17 @@ def main():
                     pygame.quit()
                     sys.exit()
         elif level == 2:
-            if not game.build_level2(window, game_st):
+            if game.build_level2(window, game_st):
+                action = post_game_screen()
+                if action == "restart":
+                    continue 
+                elif action == "next":
+                    level = 3  
+                else:
+                    pygame.quit()
+                    sys.exit()
+        elif level == 3:
+            if game.build_level3(window, game_st):
                 action = post_game_screen()
                 if action == "restart":
                     continue 
@@ -124,19 +134,6 @@ def main():
                 else:
                     pygame.quit()
                     sys.exit()
-
-       
-        action = post_game_screen()
-        if action == "restart":
-            continue 
-        elif action == "next":
-            if level == 1:
-                level = 2  
-            else:
-                level = 1  
-        else:
-            pygame.quit()
-            sys.exit()
 
 if __name__ == "__main__":
     main()
