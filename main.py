@@ -6,29 +6,137 @@ import game
 WIDTH = 1500
 HEIGHT = 700
 BUTTON_WIDTH = 200
+BUTTON_HEIGHT = 50
 
-# Initialize Pygame
+
 pygame.init()
 
-# Set up the window
 window = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Sokobond")
 
-# Main game loop
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+MAINCOLOR = (0, 100, 200)
+GRAY = (128, 128, 128)
+
+def display_text(text, font_size, x, y, color=WHITE):
+    font = pygame.font.Font(None, font_size)
+    text_surface = font.render(text, True, color)
+    text_rect = text_surface.get_rect(center=(x, y))
+    window.blit(text_surface, text_rect)
+
+def draw_button(text, x, y, width, height, color):
+    pygame.draw.rect(window, color, (x, y, width, height))
+    display_text(text, 30, x + width // 2, y + height // 2)
+
+
+def main_menu():
+    window.fill(WHITE)
+    display_text("SOKOBOND", 50, WIDTH // 2, HEIGHT // 4,BLACK)
+    draw_button("Play Game", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("AI Playing", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Settings", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("About", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 110, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Quit", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 180, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    pygame.display.update()
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 100 + BUTTON_HEIGHT):
+                    return True
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
+          
+                    pass  
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
+
+                    pass 
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 110) <= event.pos[1] <= (HEIGHT // 2 + 110 + BUTTON_HEIGHT):
+   
+                    pass 
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 180) <= event.pos[1] <= (HEIGHT // 2 + 180 + BUTTON_HEIGHT):
+                    pygame.quit()
+                    sys.exit()
+
+
+# Post-game screen
+def post_game_screen():
+    window.fill(WHITE)
+    display_text("Level Completed!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
+    draw_button("Restart Level", WIDTH // 2 - BUTTON_WIDTH, HEIGHT // 2, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Next Level", WIDTH // 2 + BUTTON_WIDTH // 2, HEIGHT // 2, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+
+    pygame.display.update()
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if (WIDTH // 2 - BUTTON_WIDTH) <= event.pos[0] <= (WIDTH // 2 - BUTTON_WIDTH + BUTTON_WIDTH) and \
+                   (HEIGHT // 2) <= event.pos[1] <= (HEIGHT // 2 + BUTTON_HEIGHT):
+                    return "restart"
+                elif (WIDTH // 2 + BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2 + BUTTON_WIDTH) and \
+                     (HEIGHT // 2) <= event.pos[1] <= (HEIGHT // 2 + BUTTON_HEIGHT):
+                    return "next"
+
+
+
+# Main function
 def main():
+    if not main_menu():
+        pygame.quit()
+        sys.exit()
+
+ 
     game_st = game.Game()
-    if not game.build_level1(window, game_st):
-        #GAME OVER
-        pygame.quit()
-        sys.exit()
-    if not game.build_level2(window, game_st):
-        #GAME OVER
-        pygame.quit()
-        sys.exit()
-    #SUCCESS
-    pygame.quit()
-    sys.exit()
+    level = 1
+
+   
+    while True:
     
+        if level == 1:
+            if not game.build_level1(window, game_st):
+                action = post_game_screen()
+                if action == "restart":
+                    continue 
+                elif action == "next":
+                    level = 2 
+                else:
+                    pygame.quit()
+                    sys.exit()
+        elif level == 2:
+            if not game.build_level2(window, game_st):
+                action = post_game_screen()
+                if action == "restart":
+                    continue 
+                elif action == "next":
+                    level = 1  
+                else:
+                    pygame.quit()
+                    sys.exit()
+
+       
+        action = post_game_screen()
+        if action == "restart":
+            continue 
+        elif action == "next":
+            if level == 1:
+                level = 2  
+            else:
+                level = 1  
+        else:
+            pygame.quit()
+            sys.exit()
 
 if __name__ == "__main__":
     main()
