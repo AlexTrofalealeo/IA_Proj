@@ -1,6 +1,7 @@
 import pygame
 import sys
 import game
+import algorithm
 
 # Constants
 WIDTH = 1500
@@ -48,11 +49,10 @@ def main_menu():
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 100 + BUTTON_HEIGHT):
-                    return True
+                    return 1
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
-          
-                    pass  
+                    return 2  
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
 
@@ -91,7 +91,8 @@ def post_game_screen():
 
 # Main function
 def main():
-    if not main_menu():
+    type = main_menu()
+    if not 0 < type < 3:
         pygame.quit()
         sys.exit()
  
@@ -99,8 +100,15 @@ def main():
     level = 1
 
     while True:
+        res = False
         if level == 1:
-            if game.build_level1(window, game_st):
+            game.build_level1(game_st)
+            if type == 1:
+                res = game.play(window, game_st)
+            elif type == 2:
+                res = algorithm.ai_solve(window, "dfs", game_st)
+            if res:
+                pygame.time.delay(500)
                 action = post_game_screen()
                 if action == "restart":
                     continue 
@@ -111,7 +119,13 @@ def main():
                     sys.exit()
                     
         elif level == 2:
-            if game.build_level2(window, game_st):
+            game.build_level2(game_st)
+            if type == 1:
+                res = game.play(window, game_st)
+            elif type == 2:
+                res = algorithm.ai_solve(window, "dfs", game_st)
+            if res:
+                pygame.time.delay(500)
                 action = post_game_screen()
                 if action == "restart":
                     continue 
@@ -122,7 +136,13 @@ def main():
                     sys.exit()
 
         elif level == 3:
-            if game.build_level3(window, game_st):
+            game.build_level3(game_st)
+            if type == 1:
+                res = game.play(window, game_st)
+            elif type == 2:
+                res = algorithm.ai_solve(window, "dfs", game_st)
+            if res:
+                pygame.time.delay(500)
                 action = post_game_screen()
                 if action == "restart":
                     continue 
@@ -133,7 +153,13 @@ def main():
                     sys.exit()
 
         elif level == 4:
-            if game.build_level4(window, game_st):
+            game.build_level4(game_st)
+            if type == 1:
+                res = game.play(window, game_st)
+            elif type == 2:
+                res = algorithm.ai_solve(window, "dfs", game_st)
+            if res:
+                pygame.time.delay(500)
                 action = post_game_screen()
                 if action == "restart":
                     continue 

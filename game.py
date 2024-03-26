@@ -50,46 +50,42 @@ def adjacent_test_objective(atom, objective):
     reset_visited(atom)
     return True
 
-def build_level1(window, game):
+def build_level1(game):
     game.board = board.draw_board1()
     game.atom = molecules.Molecule(3, 5, "H", 1)
     game.atom.root_conn=-1
     game.free_molecules = [molecules.Molecule(5, 4, "O",2), molecules.Molecule(7, 3, "H")]
     game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H")])])
-    return play(window, game)
 
-def build_level2(window, game):
+def build_level2(game):
     game.board = board.draw_board2()
     game.atom = molecules.Molecule(2, 2, "O", 2)
     game.atom.root_conn=-1
     game.free_molecules = [molecules.Molecule(4, 2, "H"), molecules.Molecule(6, 2, "H")]
     game.objective = molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])
-    return play(window, game)
 
-def build_level3(window, game):
+def build_level3(game):
     game.board = board.draw_board3()
     game.atom = molecules.Molecule(1, 4, "H")
     game.atom.root_conn=-1
     game.free_molecules = [molecules.Molecule(1, 2, "H"), molecules.Molecule(2, 5, "O", 2)]
     game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"O", 0, [molecules.Molecule(0,0,"H")])])
-    return play(window, game)
 
-def build_level4(window, game):
+def build_level4(game):
     game.board = board.draw_board4()
     game.atom = molecules.Molecule(1, 3, "H")
     game.atom.root_conn=-1
     game.free_molecules = [molecules.Molecule(2, 1, "H"), molecules.Molecule(4, 1, "H"), molecules.Molecule(4, 4, "N", 3)]
     game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"N", 0, [molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])])
-    return play(window, game)
 
 def play(window, game):
     while True:
-        if test_objective(game.atom, game.objective):
-            return True
         window.fill((255, 255, 255))
         board.draw_board(window, game.board)
         molecules.draw(window, game.atom, game.free_molecules)
         pygame.display.update()
+        if test_objective(game.atom, game.objective):
+            return True
     
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -112,6 +108,8 @@ def play(window, game):
                     if can_move(0, 1, game.atom, game):
                         move_down(game.atom, game)
                         check_overlap("down", game.atom, game)
+                elif event.key == pygame.K_r:
+                    return False
                 molecular_bond(game.atom, game.free_molecules)
 
 def can_move(x, y, atom, game):
