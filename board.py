@@ -1,14 +1,14 @@
 import pygame
 
 SQUARE_SIZE = 80
-GRAY = (220, 220, 220)
-BLUE = (0, 0, 255)
+GRAY = (240,240,240)
+BLUE = (3,146,255)
 LIGHT_BLUE = (173, 216, 230)
 WHITE = (255, 255, 255)
 RED = (255, 0, 0)
-LIGHT_RED = (245, 105, 105)
+LIGHT_RED = (255,129,115)
 GREEN = (0, 213, 0)
-YELLOW = (245, 226, 105) 
+YELLOW = (255,209,82) 
 BLACK = (44, 46, 46)
 
 class Board:

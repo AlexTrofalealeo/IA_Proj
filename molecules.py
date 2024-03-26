@@ -2,7 +2,8 @@ import pygame
 import math
 
 SQUARE_SIZE = 80
-RADIUS = SQUARE_SIZE // 3
+RADIUS = 30
+SPEED = 0.2
 
 atom_colors = {"O" : (100,149,237),
                "H" : (255,99,71),
@@ -19,9 +20,6 @@ class Molecule:
         self.visited = False
         self.root_conn = 0
         self.electron_angle = 0
-
-def get_rotation_speed(num_electrons):
-  return 1 / num_electrons
 
 def draw(window, atom, molecules):
     atom.visited = True
@@ -68,7 +66,7 @@ def draw_molecule(window, mol, border):
         pygame.draw.circle(window, (255, 255, 255), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_x, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_y), SQUARE_SIZE // 10)  # Draw white circle
         pygame.draw.circle(window, (0, 0, 0), (mol.x * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_x, mol.y * SQUARE_SIZE + SQUARE_SIZE // 2 + offset_y), SQUARE_SIZE // 10 + 1, (SQUARE_SIZE // 10) // 3)  # Draw border
 
-        mol.electron_angle += get_rotation_speed(mol.conn_points)
+        mol.electron_angle += (SPEED / mol.conn_points)
 
     
 def draw_connection(window, mol1, mol2):
