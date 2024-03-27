@@ -42,3 +42,42 @@ def ai_solve(window, alg, init_game_st):
         pygame.display.update()
         move(game_st.atom, game_st)
     return True
+
+def dfs(state):
+    if game.test_objective(state.game.atom, state.game.objective):
+        return True
+
+    state.visited_positions.add((state.game.atom.x, state.game.atom.y))
+
+    possible_moves = []
+    for (x, y) in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        new_x = state.game.atom.x + x
+        new_y = state.game.atom.y + y
+
+        if 0 <= new_x < state.game.board.width and 0 <= new_y < state.game.board.height:
+            if game.can_move(x, y, state.game.atom, state.game):
+                if (new_x, new_y) not in state.visited_positions:
+                    if x == -1:
+                        possible_moves.append(game.move_left)
+                    elif x == 1:
+                        possible_moves.append(game.move_right)
+                    elif y == -1:
+                        possible_moves.append(game.move_up)
+                    elif y == 1:
+                        possible_moves.append(game.move_down)
+
+    for move in possible_moves:
+        new_state = copy.deepcopy(state)
+        free_molecules = new_state.game.free_molecules.copy()
+
+        move(new_state.game.atom, new_state.game)
+        game.molecular_bond(new_state.game.atom, new_state.game.free_molecules)
+        new_state.path.append(move)
+
+        if dfs(new_state):
+            return True
+    
+    state.visited_positions.remove((state.game.atom.x, state.game.atom.y))
+
+    print("Nenhuma solução encontrada.")
+    return False
