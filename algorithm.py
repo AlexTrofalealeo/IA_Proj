@@ -151,22 +151,56 @@ def greedy(state):
         for (x, y) in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
             if game.can_move(x, y, state.game.atom, state.game):
                 possible_moves.append((x, y))
-        # Ordenar movimentos com base em uma heurística
         possible_moves.sort(key=lambda move: heuristic(state.game, move))
         print(possible_moves[0],possible_moves[1])
 
+        # Verificar sobreposição e efetuar o movimento se não houver
+        if possible_moves[0] == (-1, 0):
+            game.check_overlap("left", state.game.atom, state.game)
+            new_x = state.game.atom.x + possible_moves[0][0]
+            new_y = state.game.atom.y + possible_moves[0][1]
+            state.game.atom.x = new_x
+            state.game.atom.y = new_y
+            game.molecular_bond(state.game.atom, state.game.free_molecules)
+            game.break_molecular_bond(state.game.atom, state.game)            
+        elif possible_moves[0] == (1, 0):
+            game.check_overlap("right", state.game.atom, state.game)
+            new_x = state.game.atom.x + possible_moves[0][0]
+            new_y = state.game.atom.y + possible_moves[0][1]
+            state.game.atom.x = new_x
+            state.game.atom.y = new_y
+            game.molecular_bond(state.game.atom, state.game.free_molecules)
+            game.break_molecular_bond(state.game.atom, state.game) 
+        elif possible_moves[0] == (0, -1):
+            game.check_overlap("up", state.game.atom, state.game)
+            new_x = state.game.atom.x + possible_moves[0][0]
+            new_y = state.game.atom.y + possible_moves[0][1]
+            state.game.atom.x = new_x
+            state.game.atom.y = new_y
+            game.molecular_bond(state.game.atom, state.game.free_molecules)
+            game.break_molecular_bond(state.game.atom, state.game) 
+        elif possible_moves[0] == (0, 1):
+            game.check_overlap("down", state.game.atom, state.game)
+            new_x = state.game.atom.x + possible_moves[0][0]
+            new_y = state.game.atom.y + possible_moves[0][1]
+            state.game.atom.x = new_x
+            state.game.atom.y = new_y
+            game.molecular_bond(state.game.atom, state.game.free_molecules)
+            game.break_molecular_bond(state.game.atom, state.game)
+
+        # Se não houver sobreposição, efetuar o movimento e realizar as operações de ligação e quebra de moléculas
+        else:
+            # Verificar se o objetivo foi alcançado após o movimento
+            if game.test_objective(state.game.atom, state.game.objective):
+                return True
         # Nenhuma solução encontrada
     return False
 
 
 def heuristic(game, move):
-    # Aqui você pode definir sua própria heurística
-    # Por exemplo, você pode calcular a distância euclidiana entre a nova posição e o objetivo
-    # Quanto menor a distância, maior a prioridade do movimento na ordem de execução
     new_x = game.atom.x + move[0]
     new_y = game.atom.y + move[1]
     print("entrou")
     distance_to_objective = math.sqrt(pow(new_x - game.free_molecules[0].x ,2) + pow(new_y - game.free_molecules[0].y,2))
     print(distance_to_objective)
     return distance_to_objective
-
