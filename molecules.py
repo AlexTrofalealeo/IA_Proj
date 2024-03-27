@@ -3,7 +3,7 @@ import math
 
 SQUARE_SIZE = 80
 RADIUS = 30
-SPEED = 0.2
+SPEED = 0.5
 
 atom_colors = {"O" : (100,149,237),
                "H" : (255,99,71),
@@ -78,4 +78,3 @@ def draw_connection(window, mol1, mol2):
         pygame.draw.line(window, (0, 0, 0), (mol1.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol1.y * SQUARE_SIZE + SQUARE_SIZE // 2 - RADIUS), (mol2.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol2.y * SQUARE_SIZE + SQUARE_SIZE // 2 + RADIUS), 3)
     elif mol1.y==mol2.y-1 and mol1.x==mol2.x: #1^2
         pygame.draw.line(window, (0, 0, 0), (mol1.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol1.y * SQUARE_SIZE + SQUARE_SIZE // 2 + RADIUS), (mol2.x * SQUARE_SIZE + SQUARE_SIZE // 2, mol2.y * SQUARE_SIZE + SQUARE_SIZE // 2 - RADIUS), 3)
-

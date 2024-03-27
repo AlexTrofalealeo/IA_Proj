@@ -1,3 +1,4 @@
+
 import pygame
 
 SQUARE_SIZE = 80

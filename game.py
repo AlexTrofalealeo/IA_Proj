@@ -3,6 +3,8 @@ import sys
 import board
 import molecules
 
+
+
 class Game:
     def __init__(self):
         self.board = None
@@ -10,6 +12,7 @@ class Game:
         self.free_molecules = []
         self.all = []
         self.objective = None
+
 
 def reset_visited(atom):
     for x in atom.adj:

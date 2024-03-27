@@ -1,8 +1,9 @@
 import pygame
-import sys
 import game
 import board
 import molecules
+import math
+
 
 class State:
     def __init__(self, game_st):
@@ -37,6 +38,9 @@ def ai_solve(window, alg, init_game_st):
     # Run algorithm
     if alg == "dfs":
         if not dfs(state):
+            return False
+    elif alg == "greedy":
+        if not greedy(state):
             return False
     
     # Main loop for showing moves
@@ -110,21 +114,6 @@ def dfs(state):
             game.molecular_bond(state.game.atom, state.game.free_molecules)
             game.break_molecular_bond(state.game.atom, state.game)
 
-            """ # Refresh visited states ?
-            if len(state.game.free_molecules) < num_free_molecules:
-                state.visited.clear()
-                if move==game.move_left:
-                    state.visited.append((state.game.atom.x-1,state.game.atom.y))
-                elif move==game.move_right:
-                    state.visited.append((state.game.atom.x+1,state.game.atom.y))
-                elif move==game.move_up:
-                    state.visited.append((state.game.atom.x,state.game.atom.y-1))
-                elif move==game.move_down:
-                    state.visited.append((state.game.atom.x,state.game.atom.y+1))
-            elif len(state.game.free_molecules) > num_free_molecules:
-                state.visited.clear()
-            if (state.game.atom.x,state.game.atom.y) not in state.visited: """
-
             # Move accepted -> Proceed
             if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
                 state.path.append(move)
@@ -152,3 +141,32 @@ def dfs(state):
         if state.path:
             state.path.pop()
         return False
+
+def greedy(state):
+    print("comecou")
+    if game.test_objective(state.game.atom, state.game.objective):
+        return True
+    for i in range(10):
+        possible_moves = []
+        for (x, y) in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if game.can_move(x, y, state.game.atom, state.game):
+                possible_moves.append((x, y))
+        # Ordenar movimentos com base em uma heurística
+        possible_moves.sort(key=lambda move: heuristic(state.game, move))
+        print(possible_moves[0],possible_moves[1])
+
+        # Nenhuma solução encontrada
+    return False
+
+
+def heuristic(game, move):
+    # Aqui você pode definir sua própria heurística
+    # Por exemplo, você pode calcular a distância euclidiana entre a nova posição e o objetivo
+    # Quanto menor a distância, maior a prioridade do movimento na ordem de execução
+    new_x = game.atom.x + move[0]
+    new_y = game.atom.y + move[1]
+    print("entrou")
+    distance_to_objective = math.sqrt(pow(new_x - game.free_molecules[0].x ,2) + pow(new_y - game.free_molecules[0].y,2))
+    print(distance_to_objective)
+    return distance_to_objective
+
