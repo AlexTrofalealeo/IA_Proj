@@ -42,6 +42,9 @@ def ai_solve(window, alg, init_game_st):
     elif alg == "bfs":
         if not bfs(state):
             return False
+    elif alg == "ids":
+        if not ids(state):
+            return False
     elif alg == "greedy":
         if not greedy(state):
             return False
@@ -247,6 +250,74 @@ def bfs(state):
 
         state.moves_stack = [state.moves_stack[0]]
 
+    return False
+
+def ids(state, depth=1):
+    # Test objective
+    if game.test_objective(state.game.atom, state.game.objective):
+        return True
+
+    # Get possible moves
+    possible_moves = []
+    for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
+        if game.can_move(x, y, state.game.atom, state.game):
+            if x == -1:
+                possible_moves.append(game.move_left)
+            elif x == 1:
+                possible_moves.append(game.move_right)
+            elif y == -1:
+                possible_moves.append(game.move_up)
+            elif y == 1:
+                possible_moves.append(game.move_down)
+    
+    # Try possible moves
+    for move in possible_moves:
+
+        # Add previous state positions
+        state.moves_stack.append([(a.x,a.y) for a in state.game.all])
+
+        # Move
+        move(state.game.atom, state.game)
+        if move==game.move_left:
+            game.check_overlap("left", state.game.atom, state.game)            
+        elif move==game.move_right:
+            game.check_overlap("right", state.game.atom, state.game) 
+        elif move==game.move_up:
+            game.check_overlap("up", state.game.atom, state.game) 
+        elif move==game.move_down:
+            game.check_overlap("down", state.game.atom, state.game) 
+        game.molecular_bond(state.game.atom, state.game.free_molecules)
+        game.break_molecular_bond(state.game.atom, state.game)
+
+        # Move accepted -> Proceed
+        if [(a.x,a.y) for a in state.game.all] not in state.moves_stack and len(state.path)<depth:
+                state.path.append(move)
+
+                if ids(state, depth): # Success -> Objective found
+                    return True
+                else: # Failure -> Undo last move
+                    if state.moves_stack:
+                        last_move = state.moves_stack.pop()
+                    else:
+                        last_move = []
+                    game.undo_move(state.game, last_move)
+                    game.molecular_bond(state.game.atom, state.game.free_molecules)
+                    game.break_molecular_bond(state.game.atom, state.game)
+        # Move rejected -> Undo
+        else:
+            if state.moves_stack:
+                last_move = state.moves_stack.pop()
+            else:
+                last_move = []
+            game.undo_move(state.game, last_move)
+            game.molecular_bond(state.game.atom, state.game.free_molecules)
+            game.break_molecular_bond(state.game.atom, state.game)
+
+    if state.path:
+        state.path.pop()
+    else:
+        if ids(state, depth+1):
+            return True
     return False
 
 
