@@ -71,8 +71,9 @@ def main_menu():
 def post_game_screen():
     window.fill(WHITE)
     display_text("Level Completed!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
-    draw_button("Restart Level", WIDTH // 2 - BUTTON_WIDTH, HEIGHT // 2, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
-    draw_button("Next Level", WIDTH // 2 + BUTTON_WIDTH // 2, HEIGHT // 2, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Restart Level", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Next Level", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Menu", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
 
     pygame.display.update()
 
@@ -82,12 +83,15 @@ def post_game_screen():
                 pygame.quit()
                 sys.exit()
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                if (WIDTH // 2 - BUTTON_WIDTH) <= event.pos[0] <= (WIDTH // 2 - BUTTON_WIDTH + BUTTON_WIDTH) and \
-                   (HEIGHT // 2) <= event.pos[1] <= (HEIGHT // 2 + BUTTON_HEIGHT):
+                if (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 100 + BUTTON_HEIGHT):
                     return "restart"
-                elif (WIDTH // 2 + BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2 + BUTTON_WIDTH) and \
-                     (HEIGHT // 2) <= event.pos[1] <= (HEIGHT // 2 + BUTTON_HEIGHT):
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
                     return "next"
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
+                    main()
 
 # Main function
 def main():

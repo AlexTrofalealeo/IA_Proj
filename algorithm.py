@@ -31,8 +31,10 @@ def ai_solve(window, alg, init_game_st):
     pygame.display.update()
 
     if alg == "dfs":
-        if not dfs(state):
-            return False
+        solution = dfs(state)
+        if solution:
+            print("Solução encontrada:", [move.__name__ for move in solution])
+            return True
 
     for move in state.path:
         pygame.time.delay(500)
@@ -41,11 +43,11 @@ def ai_solve(window, alg, init_game_st):
         molecules.draw(window, game_st.atom, game_st.free_molecules)
         pygame.display.update()
         move(game_st.atom, game_st)
-    return True
+    return False
 
 def dfs(state):
     if game.test_objective(state.game.atom, state.game.objective):
-        return True
+        return state.path
 
     state.visited_positions.add((state.game.atom.x, state.game.atom.y))
 
@@ -59,12 +61,16 @@ def dfs(state):
                 if (new_x, new_y) not in state.visited_positions:
                     if x == -1:
                         possible_moves.append(game.move_left)
+                        pygame.K_LEFT
                     elif x == 1:
                         possible_moves.append(game.move_right)
+                        pygame.K_RIGHT
                     elif y == -1:
                         possible_moves.append(game.move_up)
+                        pygame.K_UP
                     elif y == 1:
                         possible_moves.append(game.move_down)
+                        pygame.KEYDOWN
 
     for move in possible_moves:
         new_state = copy.deepcopy(state)
@@ -74,10 +80,10 @@ def dfs(state):
         game.molecular_bond(new_state.game.atom, new_state.game.free_molecules)
         new_state.path.append(move)
 
-        if dfs(new_state):
-            return True
+        solution = dfs(new_state)
+        if solution:
+            return solution
     
     state.visited_positions.remove((state.game.atom.x, state.game.atom.y))
 
-    print("Nenhuma solução encontrada.")
-    return False
+    return None
