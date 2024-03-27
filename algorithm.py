@@ -1,20 +1,19 @@
 import pygame
+import sys
 import game
 import board
 import molecules
-import copy
 
 class State:
     def __init__(self, game_st):
         self.game = game_st
-        self.visited = []
         self.path = []
-        self.last_move = None
-        self.visited_positions = set()
+        self.moves_stack = []
 
 def ai_solve(window, alg, init_game_st):
     state = State(init_game_st)
 
+    # Get initial game state -> drawing purposes
     game_st = game.Game()
     if init_game_st.board.level == 1:
         game.build_level1(game_st)
@@ -30,60 +29,126 @@ def ai_solve(window, alg, init_game_st):
     molecules.draw(window, game_st.atom, game_st.free_molecules)
     pygame.display.update()
 
+    # Start clock
+    clock = pygame.time.Clock()
+    start_time = pygame.time.get_ticks()
+    delay_timer = 0
+    
+    # Run algorithm
     if alg == "dfs":
-        solution = dfs(state)
-        if solution:
-            print("Solução encontrada:", [move.__name__ for move in solution])
-            return True
-
+        if not dfs(state):
+            return False
+    
+    # Main loop for showing moves
     for move in state.path:
-        pygame.time.delay(500)
+        move(game_st.atom, game_st)
+        if move == game.move_left:
+            game.check_overlap("left", game_st.atom, game_st)            
+        elif move == game.move_right:
+            game.check_overlap("right", game_st.atom, game_st) 
+        elif move == game.move_up:
+            game.check_overlap("up", game_st.atom, game_st) 
+        elif move == game.move_down:
+            game.check_overlap("down", game_st.atom, game_st) 
+        game.molecular_bond(game_st.atom, game_st.free_molecules)
+        game.break_molecular_bond(game_st.atom, game_st)
+        
+        # Calculate elapsed time
+        current_time = pygame.time.get_ticks()
+        elapsed_time = current_time - start_time - delay_timer
+        
+        # Redraw board
         window.fill((255, 255, 255))
         board.draw_board(window, game_st.board)
         molecules.draw(window, game_st.atom, game_st.free_molecules)
+        
+        # Draw time
+        board.draw_time(window, elapsed_time)
         pygame.display.update()
-        move(game_st.atom, game_st)
-    return False
+        clock.tick(60)
+        
+        # Delay for visualization
+        pygame.time.delay(200)
+        #delay_timer += 200
+        
+    return True
 
 def dfs(state):
-    if game.test_objective(state.game.atom, state.game.objective):
-        return state.path
+        # Test objective
+        if game.test_objective(state.game.atom, state.game.objective):
+            return True
 
-    state.visited_positions.add((state.game.atom.x, state.game.atom.y))
-
-    possible_moves = []
-    for (x, y) in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-        new_x = state.game.atom.x + x
-        new_y = state.game.atom.y + y
-
-        if 0 <= new_x < state.game.board.width and 0 <= new_y < state.game.board.height:
+        # Get possible moves
+        possible_moves = []
+        for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
             if game.can_move(x, y, state.game.atom, state.game):
-                if (new_x, new_y) not in state.visited_positions:
-                    if x == -1:
-                        possible_moves.append(game.move_left)
-                        pygame.K_LEFT
-                    elif x == 1:
-                        possible_moves.append(game.move_right)
-                        pygame.K_RIGHT
-                    elif y == -1:
-                        possible_moves.append(game.move_up)
-                        pygame.K_UP
-                    elif y == 1:
-                        possible_moves.append(game.move_down)
-                        pygame.KEYDOWN
+                if x == -1:
+                    possible_moves.append(game.move_left)
+                elif x == 1:
+                    possible_moves.append(game.move_right)
+                elif y == -1:
+                    possible_moves.append(game.move_up)
+                elif y == 1:
+                    possible_moves.append(game.move_down)
+        
+        # Try possible moves
+        for move in possible_moves:
 
-    for move in possible_moves:
-        new_state = copy.deepcopy(state)
-        free_molecules = new_state.game.free_molecules.copy()
+            # Add previous state positions
+            state.moves_stack.append([(a.x,a.y) for a in state.game.all])
 
-        move(new_state.game.atom, new_state.game)
-        game.molecular_bond(new_state.game.atom, new_state.game.free_molecules)
-        new_state.path.append(move)
+            # Move
+            move(state.game.atom, state.game)
+            if move==game.move_left:
+                game.check_overlap("left", state.game.atom, state.game)            
+            elif move==game.move_right:
+                game.check_overlap("right", state.game.atom, state.game) 
+            elif move==game.move_up:
+                game.check_overlap("up", state.game.atom, state.game) 
+            elif move==game.move_down:
+                game.check_overlap("down", state.game.atom, state.game) 
+            game.molecular_bond(state.game.atom, state.game.free_molecules)
+            game.break_molecular_bond(state.game.atom, state.game)
 
-        solution = dfs(new_state)
-        if solution:
-            return solution
-    
-    state.visited_positions.remove((state.game.atom.x, state.game.atom.y))
+            """ # Refresh visited states ?
+            if len(state.game.free_molecules) < num_free_molecules:
+                state.visited.clear()
+                if move==game.move_left:
+                    state.visited.append((state.game.atom.x-1,state.game.atom.y))
+                elif move==game.move_right:
+                    state.visited.append((state.game.atom.x+1,state.game.atom.y))
+                elif move==game.move_up:
+                    state.visited.append((state.game.atom.x,state.game.atom.y-1))
+                elif move==game.move_down:
+                    state.visited.append((state.game.atom.x,state.game.atom.y+1))
+            elif len(state.game.free_molecules) > num_free_molecules:
+                state.visited.clear()
+            if (state.game.atom.x,state.game.atom.y) not in state.visited: """
 
-    return None
+            # Move accepted -> Proceed
+            if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
+                state.path.append(move)
+
+                if dfs(state): # Success -> Objective found
+                    return True
+                else: # Failure -> Undo last move
+                    if state.moves_stack:
+                        last_move = state.moves_stack.pop()
+                    else:
+                        last_move = []
+                    game.undo_move(state.game, last_move)
+                    game.molecular_bond(state.game.atom, state.game.free_molecules)
+                    game.break_molecular_bond(state.game.atom, state.game)
+            # Move rejected -> Undo
+            else:
+                if state.moves_stack:
+                    last_move = state.moves_stack.pop()
+                else:
+                    last_move = []
+                game.undo_move(state.game, last_move)
+                game.molecular_bond(state.game.atom, state.game.free_molecules)
+                game.break_molecular_bond(state.game.atom, state.game)
+
+        if state.path:
+            state.path.pop()
+        return False

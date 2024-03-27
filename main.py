@@ -111,6 +111,8 @@ def main():
                 res = game.play(window, game_st)
             elif type == 2:
                 res = algorithm.ai_solve(window, "dfs", game_st)
+                if not res:
+                    break
             if res:
                 pygame.time.delay(500)
                 action = post_game_screen()
@@ -128,6 +130,8 @@ def main():
                 res = game.play(window, game_st)
             elif type == 2:
                 res = algorithm.ai_solve(window, "dfs", game_st)
+                if not res:
+                    break
             if res:
                 pygame.time.delay(500)
                 action = post_game_screen()
@@ -145,6 +149,8 @@ def main():
                 res = game.play(window, game_st)
             elif type == 2:
                 res = algorithm.ai_solve(window, "dfs", game_st)
+                if not res:
+                    break
             if res:
                 pygame.time.delay(500)
                 action = post_game_screen()
@@ -162,6 +168,8 @@ def main():
                 res = game.play(window, game_st)
             elif type == 2:
                 res = algorithm.ai_solve(window, "dfs", game_st)
+                if not res:
+                    break
             if res:
                 pygame.time.delay(500)
                 action = post_game_screen()

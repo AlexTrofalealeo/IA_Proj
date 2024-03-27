@@ -109,4 +109,9 @@ def draw_board(window, board):
                 if (i,j) == c[-1]:
                     draw_plus(window,i,j)
 
+def draw_time(window, time):
+    font = pygame.font.Font(None, 36)
+    text = font.render(f"Time: {time} ms", True, BLACK)
+    text_rect = text.get_rect(center=(window.get_width()-100, 50))
+    window.blit(text, text_rect)
     
