@@ -39,6 +39,9 @@ def ai_solve(window, alg, init_game_st):
     if alg == "dfs":
         if not dfs(state):
             return False
+    elif alg == "bfs":
+        if not bfs(state):
+            return False
     elif alg == "greedy":
         if not greedy(state):
             return False
@@ -78,29 +81,97 @@ def ai_solve(window, alg, init_game_st):
     return True
 
 def dfs(state):
-        # Test objective
-        if game.test_objective(state.game.atom, state.game.objective):
-            return True
+    # Test objective
+    if game.test_objective(state.game.atom, state.game.objective):
+        return True
 
-        # Get possible moves
-        possible_moves = []
-        for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
-            if game.can_move(x, y, state.game.atom, state.game):
-                if x == -1:
-                    possible_moves.append(game.move_left)
-                elif x == 1:
-                    possible_moves.append(game.move_right)
-                elif y == -1:
-                    possible_moves.append(game.move_up)
-                elif y == 1:
-                    possible_moves.append(game.move_down)
+    # Get possible moves
+    possible_moves = []
+    for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
+        if game.can_move(x, y, state.game.atom, state.game):
+            if x == -1:
+                possible_moves.append(game.move_left)
+            elif x == 1:
+                possible_moves.append(game.move_right)
+            elif y == -1:
+                possible_moves.append(game.move_up)
+            elif y == 1:
+                possible_moves.append(game.move_down)
+    
+    # Try possible moves
+    for move in possible_moves:
+
+        # Add previous state positions
+        state.moves_stack.append([(a.x,a.y) for a in state.game.all])
+
+        # Move
+        move(state.game.atom, state.game)
+        if move==game.move_left:
+            game.check_overlap("left", state.game.atom, state.game)            
+        elif move==game.move_right:
+            game.check_overlap("right", state.game.atom, state.game) 
+        elif move==game.move_up:
+            game.check_overlap("up", state.game.atom, state.game) 
+        elif move==game.move_down:
+            game.check_overlap("down", state.game.atom, state.game) 
+        game.molecular_bond(state.game.atom, state.game.free_molecules)
+        game.break_molecular_bond(state.game.atom, state.game)
+
+        # Move accepted -> Proceed
+        if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
+            state.path.append(move)
+
+            if dfs(state): # Success -> Objective found
+                return True
+            else: # Failure -> Undo last move
+                if state.moves_stack:
+                    last_move = state.moves_stack.pop()
+                else:
+                    last_move = []
+                game.undo_move(state.game, last_move)
+                game.molecular_bond(state.game.atom, state.game.free_molecules)
+                game.break_molecular_bond(state.game.atom, state.game)
+        # Move rejected -> Undo
+        else:
+            if state.moves_stack:
+                last_move = state.moves_stack.pop()
+            else:
+                last_move = []
+            game.undo_move(state.game, last_move)
+            game.molecular_bond(state.game.atom, state.game.free_molecules)
+            game.break_molecular_bond(state.game.atom, state.game)
+
+    if state.path:
+        state.path.pop()
+    return False
+
+
+def bfs(state):
+    # Add first state positions
+    state.moves_stack = [[(a.x,a.y) for a in state.game.all]]
+    
+    queue = []
+    for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
+        if game.can_move(x, y, state.game.atom, state.game):
+            if x == -1:
+                queue.append([game.move_left])
+            elif x == 1:
+                queue.append([game.move_right])
+            elif y == -1:
+                queue.append([game.move_up])
+            elif y == 1:
+                queue.append([game.move_down])
+
+    while queue:
         
-        # Try possible moves
+        if len(queue)==1:
+            possible_moves = queue.pop()
+        else:
+            possible_moves = queue[0]
+            queue = queue[1:]
+
+
         for move in possible_moves:
-
-            # Add previous state positions
-            state.moves_stack.append([(a.x,a.y) for a in state.game.all])
-
             # Move
             move(state.game.atom, state.game)
             if move==game.move_left:
@@ -114,33 +185,70 @@ def dfs(state):
             game.molecular_bond(state.game.atom, state.game.free_molecules)
             game.break_molecular_bond(state.game.atom, state.game)
 
-            # Move accepted -> Proceed
-            if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
-                state.path.append(move)
+            # Add state positions
+            state.moves_stack.append([(a.x,a.y) for a in state.game.all])
 
-                if dfs(state): # Success -> Objective found
-                    return True
-                else: # Failure -> Undo last move
-                    if state.moves_stack:
-                        last_move = state.moves_stack.pop()
-                    else:
-                        last_move = []
-                    game.undo_move(state.game, last_move)
+        # Test objective
+        if game.test_objective(state.game.atom, state.game.objective):
+            state.path = possible_moves
+            return True
+
+        # Get possible moves
+        for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
+            if game.can_move(x, y, state.game.atom, state.game):
+                if x == -1:
+                    # Move
+                    game.move_left(state.game.atom, state.game)
+                    game.check_overlap("left", state.game.atom, state.game)            
                     game.molecular_bond(state.game.atom, state.game.free_molecules)
                     game.break_molecular_bond(state.game.atom, state.game)
-            # Move rejected -> Undo
-            else:
-                if state.moves_stack:
-                    last_move = state.moves_stack.pop()
-                else:
-                    last_move = []
-                game.undo_move(state.game, last_move)
+
+                    # Move accepted -> Proceed
+                    if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
+                        queue.append(possible_moves + [game.move_left])
+                elif x == 1:
+                    # Move
+                    game.move_right(state.game.atom, state.game)
+                    game.check_overlap("right", state.game.atom, state.game)            
+                    game.molecular_bond(state.game.atom, state.game.free_molecules)
+                    game.break_molecular_bond(state.game.atom, state.game)
+
+                    # Move accepted -> Proceed
+                    if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
+                        queue.append(possible_moves + [game.move_right])
+                elif y == -1:
+                    # Move
+                    game.move_up(state.game.atom, state.game)
+                    game.check_overlap("up", state.game.atom, state.game)            
+                    game.molecular_bond(state.game.atom, state.game.free_molecules)
+                    game.break_molecular_bond(state.game.atom, state.game)
+
+                    # Move accepted -> Proceed
+                    if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
+                        queue.append(possible_moves + [game.move_up])
+                elif y == 1:
+                    # Move
+                    game.move_down(state.game.atom, state.game)
+                    game.check_overlap("down", state.game.atom, state.game)            
+                    game.molecular_bond(state.game.atom, state.game.free_molecules)
+                    game.break_molecular_bond(state.game.atom, state.game)
+
+                    # Move accepted -> Proceed
+                    if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
+                        queue.append(possible_moves + [game.move_down])
+                
+                game.undo_move(state.game, state.moves_stack[-1])
                 game.molecular_bond(state.game.atom, state.game.free_molecules)
                 game.break_molecular_bond(state.game.atom, state.game)
 
-        if state.path:
-            state.path.pop()
-        return False
+        game.undo_move(state.game, state.moves_stack[0])
+        game.molecular_bond(state.game.atom, state.game.free_molecules)
+        game.break_molecular_bond(state.game.atom, state.game)
+
+        state.moves_stack = [state.moves_stack[0]]
+
+    return False
+
 
 def greedy(state):
     print("comecou")
