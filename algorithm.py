@@ -29,7 +29,7 @@ def ai_solve(window, alg, init_game_st):
 
     window.fill((255, 255, 255))
     board.draw_board(window, game_st.board)
-    molecules.draw(window, game_st.atom, game_st.free_molecules)
+    molecules.draw(window, game_st.molecule, game_st.free_atoms)
     pygame.display.update()
 
     # Start clock
@@ -53,17 +53,17 @@ def ai_solve(window, alg, init_game_st):
     
     # Main loop for showing moves
     for move in state.path:
-        move(game_st.atom, game_st)
+        move(game_st.molecule, game_st)
         if move == game.move_left:
-            game.check_overlap("left", game_st.atom, game_st)            
+            game.check_overlap("left", game_st.molecule, game_st)            
         elif move == game.move_right:
-            game.check_overlap("right", game_st.atom, game_st) 
+            game.check_overlap("right", game_st.molecule, game_st) 
         elif move == game.move_up:
-            game.check_overlap("up", game_st.atom, game_st) 
+            game.check_overlap("up", game_st.molecule, game_st) 
         elif move == game.move_down:
-            game.check_overlap("down", game_st.atom, game_st) 
-        game.molecular_bond(game_st.atom, game_st.free_molecules)
-        game.break_molecular_bond(game_st.atom, game_st)
+            game.check_overlap("down", game_st.molecule, game_st) 
+        game.molecular_bond(game_st.molecule, game_st.free_atoms)
+        game.break_molecular_bond(game_st.molecule, game_st)
         
         # Calculate elapsed time
         current_time = pygame.time.get_ticks()
@@ -72,7 +72,7 @@ def ai_solve(window, alg, init_game_st):
         # Redraw board
         window.fill((255, 255, 255))
         board.draw_board(window, game_st.board)
-        molecules.draw(window, game_st.atom, game_st.free_molecules)
+        molecules.draw(window, game_st.molecule, game_st.free_atoms)
         
         # Draw time
         board.draw_time(window, elapsed_time)
@@ -87,13 +87,13 @@ def ai_solve(window, alg, init_game_st):
 
 def dfs(state):
     # Test objective
-    if game.test_objective(state.game.atom, state.game.objective):
+    if game.test_objective(state.game.molecule, state.game.objective):
         return True
 
     # Get possible moves
     possible_moves = []
     for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
-        if game.can_move(x, y, state.game.atom, state.game):
+        if game.can_move(x, y, state.game.molecule, state.game):
             if x == -1:
                 possible_moves.append(game.move_left)
             elif x == 1:
@@ -110,17 +110,17 @@ def dfs(state):
         state.moves_stack.append([(a.x,a.y) for a in state.game.all])
 
         # Move
-        move(state.game.atom, state.game)
+        move(state.game.molecule, state.game)
         if move==game.move_left:
-            game.check_overlap("left", state.game.atom, state.game)            
+            game.check_overlap("left", state.game.molecule, state.game)            
         elif move==game.move_right:
-            game.check_overlap("right", state.game.atom, state.game) 
+            game.check_overlap("right", state.game.molecule, state.game) 
         elif move==game.move_up:
-            game.check_overlap("up", state.game.atom, state.game) 
+            game.check_overlap("up", state.game.molecule, state.game) 
         elif move==game.move_down:
-            game.check_overlap("down", state.game.atom, state.game) 
-        game.molecular_bond(state.game.atom, state.game.free_molecules)
-        game.break_molecular_bond(state.game.atom, state.game)
+            game.check_overlap("down", state.game.molecule, state.game) 
+        game.molecular_bond(state.game.molecule, state.game.free_atoms)
+        game.break_molecular_bond(state.game.molecule, state.game)
 
         # Move accepted -> Proceed
         if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
@@ -134,8 +134,8 @@ def dfs(state):
                 else:
                     last_move = []
                 game.undo_move(state.game, last_move)
-                game.molecular_bond(state.game.atom, state.game.free_molecules)
-                game.break_molecular_bond(state.game.atom, state.game)
+                game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                game.break_molecular_bond(state.game.molecule, state.game)
         # Move rejected -> Undo
         else:
             if state.moves_stack:
@@ -143,8 +143,8 @@ def dfs(state):
             else:
                 last_move = []
             game.undo_move(state.game, last_move)
-            game.molecular_bond(state.game.atom, state.game.free_molecules)
-            game.break_molecular_bond(state.game.atom, state.game)
+            game.molecular_bond(state.game.molecule, state.game.free_atoms)
+            game.break_molecular_bond(state.game.molecule, state.game)
 
     if state.path:
         state.path.pop()
@@ -157,7 +157,7 @@ def bfs(state):
     
     queue = []
     for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
-        if game.can_move(x, y, state.game.atom, state.game):
+        if game.can_move(x, y, state.game.molecule, state.game):
             if x == -1:
                 queue.append([game.move_left])
             elif x == 1:
@@ -178,77 +178,77 @@ def bfs(state):
 
         for move in possible_moves:
             # Move
-            move(state.game.atom, state.game)
+            move(state.game.molecule, state.game)
             if move==game.move_left:
-                game.check_overlap("left", state.game.atom, state.game)            
+                game.check_overlap("left", state.game.molecule, state.game)            
             elif move==game.move_right:
-                game.check_overlap("right", state.game.atom, state.game) 
+                game.check_overlap("right", state.game.molecule, state.game) 
             elif move==game.move_up:
-                game.check_overlap("up", state.game.atom, state.game) 
+                game.check_overlap("up", state.game.molecule, state.game) 
             elif move==game.move_down:
-                game.check_overlap("down", state.game.atom, state.game) 
-            game.molecular_bond(state.game.atom, state.game.free_molecules)
-            game.break_molecular_bond(state.game.atom, state.game)
+                game.check_overlap("down", state.game.molecule, state.game) 
+            game.molecular_bond(state.game.molecule, state.game.free_atoms)
+            game.break_molecular_bond(state.game.molecule, state.game)
 
             # Add state positions
             state.moves_stack.append([(a.x,a.y) for a in state.game.all])
 
         # Test objective
-        if game.test_objective(state.game.atom, state.game.objective):
+        if game.test_objective(state.game.molecule, state.game.objective):
             state.path = possible_moves
             return True
 
         # Get possible moves
         for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
-            if game.can_move(x, y, state.game.atom, state.game):
+            if game.can_move(x, y, state.game.molecule, state.game):
                 if x == -1:
                     # Move
-                    game.move_left(state.game.atom, state.game)
-                    game.check_overlap("left", state.game.atom, state.game)            
-                    game.molecular_bond(state.game.atom, state.game.free_molecules)
-                    game.break_molecular_bond(state.game.atom, state.game)
+                    game.move_left(state.game.molecule, state.game)
+                    game.check_overlap("left", state.game.molecule, state.game)            
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
 
                     # Move accepted -> Proceed
                     if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
                         queue.append(possible_moves + [game.move_left])
                 elif x == 1:
                     # Move
-                    game.move_right(state.game.atom, state.game)
-                    game.check_overlap("right", state.game.atom, state.game)            
-                    game.molecular_bond(state.game.atom, state.game.free_molecules)
-                    game.break_molecular_bond(state.game.atom, state.game)
+                    game.move_right(state.game.molecule, state.game)
+                    game.check_overlap("right", state.game.molecule, state.game)            
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
 
                     # Move accepted -> Proceed
                     if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
                         queue.append(possible_moves + [game.move_right])
                 elif y == -1:
                     # Move
-                    game.move_up(state.game.atom, state.game)
-                    game.check_overlap("up", state.game.atom, state.game)            
-                    game.molecular_bond(state.game.atom, state.game.free_molecules)
-                    game.break_molecular_bond(state.game.atom, state.game)
+                    game.move_up(state.game.molecule, state.game)
+                    game.check_overlap("up", state.game.molecule, state.game)            
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
 
                     # Move accepted -> Proceed
                     if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
                         queue.append(possible_moves + [game.move_up])
                 elif y == 1:
                     # Move
-                    game.move_down(state.game.atom, state.game)
-                    game.check_overlap("down", state.game.atom, state.game)            
-                    game.molecular_bond(state.game.atom, state.game.free_molecules)
-                    game.break_molecular_bond(state.game.atom, state.game)
+                    game.move_down(state.game.molecule, state.game)
+                    game.check_overlap("down", state.game.molecule, state.game)            
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
 
                     # Move accepted -> Proceed
                     if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
                         queue.append(possible_moves + [game.move_down])
                 
                 game.undo_move(state.game, state.moves_stack[-1])
-                game.molecular_bond(state.game.atom, state.game.free_molecules)
-                game.break_molecular_bond(state.game.atom, state.game)
+                game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                game.break_molecular_bond(state.game.molecule, state.game)
 
         game.undo_move(state.game, state.moves_stack[0])
-        game.molecular_bond(state.game.atom, state.game.free_molecules)
-        game.break_molecular_bond(state.game.atom, state.game)
+        game.molecular_bond(state.game.molecule, state.game.free_atoms)
+        game.break_molecular_bond(state.game.molecule, state.game)
 
         state.moves_stack = [state.moves_stack[0]]
 
@@ -256,13 +256,13 @@ def bfs(state):
 
 def ids(state, depth=1):
     # Test objective
-    if game.test_objective(state.game.atom, state.game.objective):
+    if game.test_objective(state.game.molecule, state.game.objective):
         return True
 
     # Get possible moves
     possible_moves = []
     for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
-        if game.can_move(x, y, state.game.atom, state.game):
+        if game.can_move(x, y, state.game.molecule, state.game):
             if x == -1:
                 possible_moves.append(game.move_left)
             elif x == 1:
@@ -279,17 +279,17 @@ def ids(state, depth=1):
         state.moves_stack.append([(a.x,a.y) for a in state.game.all])
 
         # Move
-        move(state.game.atom, state.game)
+        move(state.game.molecule, state.game)
         if move==game.move_left:
-            game.check_overlap("left", state.game.atom, state.game)            
+            game.check_overlap("left", state.game.molecule, state.game)            
         elif move==game.move_right:
-            game.check_overlap("right", state.game.atom, state.game) 
+            game.check_overlap("right", state.game.molecule, state.game) 
         elif move==game.move_up:
-            game.check_overlap("up", state.game.atom, state.game) 
+            game.check_overlap("up", state.game.molecule, state.game) 
         elif move==game.move_down:
-            game.check_overlap("down", state.game.atom, state.game) 
-        game.molecular_bond(state.game.atom, state.game.free_molecules)
-        game.break_molecular_bond(state.game.atom, state.game)
+            game.check_overlap("down", state.game.molecule, state.game) 
+        game.molecular_bond(state.game.molecule, state.game.free_atoms)
+        game.break_molecular_bond(state.game.molecule, state.game)
 
         # Move accepted -> Proceed
         if [(a.x,a.y) for a in state.game.all] not in state.moves_stack and len(state.path)<depth:
@@ -303,8 +303,8 @@ def ids(state, depth=1):
                     else:
                         last_move = []
                     game.undo_move(state.game, last_move)
-                    game.molecular_bond(state.game.atom, state.game.free_molecules)
-                    game.break_molecular_bond(state.game.atom, state.game)
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
         # Move rejected -> Undo
         else:
             if state.moves_stack:
@@ -312,8 +312,8 @@ def ids(state, depth=1):
             else:
                 last_move = []
             game.undo_move(state.game, last_move)
-            game.molecular_bond(state.game.atom, state.game.free_molecules)
-            game.break_molecular_bond(state.game.atom, state.game)
+            game.molecular_bond(state.game.molecule, state.game.free_atoms)
+            game.break_molecular_bond(state.game.molecule, state.game)
 
     if state.path:
         state.path.pop()
@@ -325,86 +325,124 @@ def ids(state, depth=1):
 
 def greedy(state):
 
-    while(not game.test_objective(state.game.atom, state.game.objective)):
+    # Test objective
+    if game.test_objective(state.game.molecule, state.game.objective):
+        return True
+
     # Get possible moves
-        possible_moves = []
-        for (x, y) in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-            if game.can_move(x, y, state.game.atom , state.game):
-                if x == -1:
-                    possible_moves.append(game.move_left)
-                elif x == 1:
-                    possible_moves.append(game.move_right)
-                elif y == -1:
-                    possible_moves.append(game.move_up)
-                elif y == 1:
-                    possible_moves.append(game.move_down)
-        
-                    
-        possible_moves.sort(key=lambda move: heuristic(state, move))
-        if(len(possible_moves)==0):
-            return True
-        if(len(state.path)!=0):
-            if(possible_moves[0] == game.move_left and state.path[-1] == game.move_right and len(possible_moves)>1):
-              
-                possible_moves[1](state.game.atom, state.game)
-                state.path.append(possible_moves[1])
-            
-            elif(possible_moves[0] == game.move_right and state.path[-1] == game.move_left and len(possible_moves)>1):
-              
-                possible_moves[1](state.game.atom, state.game)
-                state.path.append(possible_moves[1])
-            elif(possible_moves[0] == game.move_up and state.path[-1] == game.move_down and len(possible_moves)>1):
-             
-                possible_moves[1](state.game.atom, state.game)
-                state.path.append(possible_moves[1])
-            elif(possible_moves[0] == game.move_down and state.path[-1] == game.move_up and len(possible_moves)>1):
-                
-                possible_moves[1](state.game.atom, state.game)
-                state.path.append(possible_moves[1])
-            else:
-                
-                possible_moves[0](state.game.atom, state.game)
-                state.path.append(possible_moves[0])
-
-        else:
-            possible_moves[0](state.game.atom, state.game)
-            state.path.append(possible_moves[0])
-
-        game.molecular_bond(state.game.atom, state.game.free_molecules)
-        game.break_molecular_bond(state.game.atom, state.game)
+    possible_moves = []
+    for (x, y) in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+        if game.can_move(x, y, state.game.molecule , state.game):
+            if x == -1:
+                possible_moves.append(game.move_left)
+            elif x == 1:
+                possible_moves.append(game.move_right)
+            elif y == -1:
+                possible_moves.append(game.move_up)
+            elif y == 1:
+                possible_moves.append(game.move_down)
     
-    return True
+    possible_moves.sort(key=lambda move: heuristic(state, move))
+    if not possible_moves:
+        if state.path:
+            state.path.pop()
+        return False
+    
+    for move in possible_moves:
+
+         # Add previous state positions
+        state.moves_stack.append([(a.x,a.y) for a in state.game.all])
+
+        # Move
+        move(state.game.molecule, state.game)
+        if move==game.move_left:
+            game.check_overlap("left", state.game.molecule, state.game)            
+        elif move==game.move_right:
+            game.check_overlap("right", state.game.molecule, state.game) 
+        elif move==game.move_up:
+            game.check_overlap("up", state.game.molecule, state.game) 
+        elif move==game.move_down:
+            game.check_overlap("down", state.game.molecule, state.game) 
+        game.molecular_bond(state.game.molecule, state.game.free_atoms)
+        game.break_molecular_bond(state.game.molecule, state.game)
+
+        # Move accepted -> Proceed
+        if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
+                state.path.append(move)
+
+                if greedy(state): # Success -> Objective found
+                    return True
+                else: # Failure -> Undo last move
+                    if state.moves_stack:
+                        last_move = state.moves_stack.pop()
+                    else:
+                        last_move = []
+                    game.undo_move(state.game, last_move)
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
+        # Move rejected -> Undo
+        else:
+            if state.moves_stack:
+                last_move = state.moves_stack.pop()
+            else:
+                last_move = []
+            game.undo_move(state.game, last_move)
+            game.molecular_bond(state.game.molecule, state.game.free_atoms)
+            game.break_molecular_bond(state.game.molecule, state.game)
+    
+    if state.path:
+        state.path.pop()
+    return False
     
 
 
 def heuristic(state, move):
+    last_move = [(a.x,a.y) for a in state.game.all]
+
+    # Move
+    move(state.game.molecule, state.game)
+    if move==game.move_left:
+        game.check_overlap("left", state.game.molecule, state.game)            
+    elif move==game.move_right:
+        game.check_overlap("right", state.game.molecule, state.game) 
+    elif move==game.move_up:
+        game.check_overlap("up", state.game.molecule, state.game) 
+    elif move==game.move_down:
+        game.check_overlap("down", state.game.molecule, state.game) 
+    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+    game.break_molecular_bond(state.game.molecule, state.game)
+
+    min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
+
+    # Undo last move
+    game.undo_move(state.game, last_move)
+    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+    game.break_molecular_bond(state.game.molecule, state.game)
+        
+    return min_dist
+
+
+def find_next(molecule, objective, free_atoms):
+    min_dist = math.inf
+    molecule.visited = True
+    for o in objective.adj:
+        val = False
+        for a in molecule.adj:
+            if o.name == a.name and not a.visited:
+                val = True
+                new_min = find_next(a, o, free_atoms)
+                if new_min < min_dist:
+                    min_dist = new_min
+                a.visited = True
+                break
+        if val == False:
+            for free in free_atoms:
+                if free.name == o.name:
+                    new_min = math.sqrt(pow(molecule.x - free.x,2) + pow(molecule.y - free.y,2))
+                    if new_min < min_dist:
+                        min_dist = new_min
     
-    if(state.game.atom.conn_points == 0):
-        if move==game.move_left:
-            new_x = state.game.atom.adj[0].x -1
-            new_y = state.game.atom.adj[0].y +0            
-        elif move==game.move_right:
-            new_x = state.game.atom.adj[0].x +1 
-            new_y = state.game.atom.adj[0].y +0  
-        elif move==game.move_up:
-            new_x = state.game.atom.adj[0].x +0 
-            new_y = state.game.atom.adj[0].y -1  
-        elif move==game.move_down:
-            new_x = state.game.atom.adj[0].x +0 
-            new_y = state.game.atom.adj[0].y +1 
-        distance_to_objective = math.sqrt(pow(new_x - state.game.free_molecules[0].x ,2) + pow(new_y - state.game.free_molecules[0].y,2))
-    else:
-        if move==game.move_left:
-            new_x = state.game.atom.x -1
-            new_y = state.game.atom.y +0            
-        elif move==game.move_right:
-            new_x = state.game.atom.x +1 
-            new_y = state.game.atom.y +0  
-        elif move==game.move_up:
-            new_x = state.game.atom.x +0 
-            new_y = state.game.atom.y -1  
-        elif move==game.move_down:
-            new_x = state.game.atom.x +0 
-            new_y = state.game.atom.y +1 
-        distance_to_objective = math.sqrt(pow(new_x - state.game.free_molecules[0].x ,2) + pow(new_y - state.game.free_molecules[0].y,2))
-    return distance_to_objective
+    molecule.visited = False
+    game.reset_visited(molecule)
+    return min_dist
+

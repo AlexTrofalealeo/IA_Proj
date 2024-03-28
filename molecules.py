@@ -21,29 +21,29 @@ class Molecule:
         self.root_conn = 0
         self.electron_angle = 0
 
-def draw(window, atom, molecules):
-    atom.visited = True
-    for m in molecules:
-        draw_molecule(window, m, RADIUS//8)
+def draw(window, molecule, atoms):
+    molecule.visited = True
+    for m in atoms:
+        draw_atom(window, m, RADIUS//8)
         for c in m.adj:
             draw_connection(window, m, c)
-    draw_molecule(window, atom, RADIUS//5)
-    for a in atom.adj:
-        draw_connection(window, atom, a)
+    draw_atom(window, molecule, RADIUS//5)
+    for a in molecule.adj:
+        draw_connection(window, molecule, a)
         if not a.visited:
-            draw_atom(window, a)
-    atom.visited = False
+            draw_molecule(window, a)
+    molecule.visited = False
 
-def draw_atom(window, atom):
-    atom.visited = True
-    draw_molecule(window, atom, RADIUS//8)
-    for a in atom.adj:
-        draw_connection(window, atom, a)
+def draw_molecule(window, molecule):
+    molecule.visited = True
+    draw_atom(window, molecule, RADIUS//8)
+    for a in molecule.adj:
+        draw_connection(window, molecule, a)
         if not a.visited:
-            draw_atom(window, a)
-    atom.visited = False
+            draw_molecule(window, a)
+    molecule.visited = False
 
-def draw_molecule(window, mol, border):
+def draw_atom(window, mol, border):
     mol_color = atom_colors.get(mol.name)
 
     # Draw mol
