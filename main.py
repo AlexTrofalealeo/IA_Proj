@@ -52,7 +52,7 @@ def main_menu():
                     return 1
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
-                    return 2  
+                    return  choose_algorithm()
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
 
@@ -67,6 +67,36 @@ def main_menu():
                     sys.exit()
 
 # Post-game screen
+                    
+def choose_algorithm():
+    window.fill(WHITE)
+    display_text("Choose algorithm!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
+    draw_button("BFS", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("DFS", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("IDS", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Greedy", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 110, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+
+    pygame.display.update()
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 100 + BUTTON_HEIGHT):
+                    return "bfs"
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
+                    return "dfs"
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
+                    return "ids"
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 110) <= event.pos[1] <= (HEIGHT // 2 + 110 + BUTTON_HEIGHT):
+                    return "greedy"
+
 def post_game_screen():
     window.fill(WHITE)
     display_text("Level Completed!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
@@ -95,9 +125,9 @@ def post_game_screen():
 # Main function
 def main():
     type = main_menu()
-    if not 0 < type < 3:
-        pygame.quit()
-        sys.exit()
+    #if not 0 < type < 3:
+        #pygame.quit()
+        #sys.exit()
  
     game_st = game.Game()
     level = 1
@@ -108,10 +138,11 @@ def main():
             game.build_level1(game_st)
             if type == 1:
                 res = game.play(window, game_st)
-            elif type == 2:
-                res = algorithm.ai_solve(window, "greedy", game_st)
+            else:
+                res = algorithm.ai_solve(window, type, game_st)
                 if not res:
                     break
+            
             if res:
                 pygame.time.delay(500)
                 action = post_game_screen()
@@ -127,8 +158,8 @@ def main():
             game.build_level2(game_st)
             if type == 1:
                 res = game.play(window, game_st)
-            elif type == 2:
-                res = algorithm.ai_solve(window, "greedy", game_st)
+            else:
+                res = algorithm.ai_solve(window, type, game_st)
                 if not res:
                     break
             if res:
@@ -146,8 +177,8 @@ def main():
             game.build_level3(game_st)
             if type == 1:
                 res = game.play(window, game_st)
-            elif type == 2:
-                res = algorithm.ai_solve(window, "dfs", game_st)
+            else:
+                res = algorithm.ai_solve(window, type, game_st)
                 if not res:
                     break
             if res:
@@ -165,8 +196,8 @@ def main():
             game.build_level4(game_st)
             if type == 1:
                 res = game.play(window, game_st)
-            elif type == 2:
-                res = algorithm.ai_solve(window, "dfs", game_st)
+            else:
+                res = algorithm.ai_solve(window, type, game_st)
                 if not res:
                     break
             if res:
