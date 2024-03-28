@@ -86,6 +86,14 @@ def build_level4(game):
     game.all = [game.atom] + game.free_molecules
     game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"N", 0, [molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])])
 
+def build_level5(game):
+    game.board = board.draw_board5()
+    game.atom = molecules.Molecule(5, 2, "O", 2)
+    game.atom.root_conn=-1
+    game.free_molecules = [molecules.Molecule(2, 3, "H"), molecules.Molecule(4, 5, "H")]
+    game.all = [game.atom] + game.free_molecules
+    game.objective = molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])
+
 def play(window, game):
 
     # Start clock

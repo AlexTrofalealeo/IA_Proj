@@ -85,6 +85,18 @@ def draw_board4():
     board.level=4
     return board
 
+def draw_board5():
+    board = Board(7, 7)
+    board.valid_pos = [             (4,1),(5,1),(6,1),
+                                    (4,2),(5,2),(6,2),
+                        (2,3),(3,3),(4,3),(5,3),(6,3),
+                                    (4,4),
+                                    (4,5)]
+    board.circle = [[(5,1), (6,1),
+                     (5,2), (6,2)]]
+    board.level=5
+    return board
+
 def draw_board(window, board):
     for i in range(window.get_width() // SQUARE_SIZE):
         for j in range(window.get_height() // SQUARE_SIZE):
@@ -95,6 +107,7 @@ def draw_board(window, board):
                 if (board.level == 2): color = LIGHT_RED
                 if (board.level == 3): color = LIGHT_BLUE
                 if (board.level == 4): color = BLACK
+                if (board.level == 5): color = (95,177,93)
                 board.border.append((i, j))
             else:
                 color = WHITE

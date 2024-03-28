@@ -24,6 +24,8 @@ def ai_solve(window, alg, init_game_st):
         game.build_level3(game_st)
     elif init_game_st.board.level == 4:
         game.build_level4(game_st)
+    elif init_game_st.board.level == 5:
+        game.build_level5(game_st)
 
     window.fill((255, 255, 255))
     board.draw_board(window, game_st.board)
@@ -370,9 +372,6 @@ def greedy(state):
 
         game.molecular_bond(state.game.atom, state.game.free_molecules)
         game.break_molecular_bond(state.game.atom, state.game)
-
-    for i in state.path:
-        print(i)
     
     return True
     
@@ -408,5 +407,4 @@ def heuristic(state, move):
             new_x = state.game.atom.x +0 
             new_y = state.game.atom.y +1 
         distance_to_objective = math.sqrt(pow(new_x - state.game.free_molecules[0].x ,2) + pow(new_y - state.game.free_molecules[0].y,2))
-    print(distance_to_objective)
     return distance_to_objective

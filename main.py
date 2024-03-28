@@ -67,7 +67,39 @@ def main_menu():
                     sys.exit()
 
 # Post-game screen
-                    
+def choose_level():
+    window.fill(WHITE)
+    display_text("Choose level!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
+    draw_button("Level 1", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 2", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 3", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 4", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 110, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 5", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 180, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+
+    pygame.display.update()
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 100 + BUTTON_HEIGHT):
+                    return 1
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
+                    return 2
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
+                    return 3
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 110) <= event.pos[1] <= (HEIGHT // 2 + 110 + BUTTON_HEIGHT):
+                    return 4
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 180) <= event.pos[1] <= (HEIGHT // 2 + 180 + BUTTON_HEIGHT):
+                    return 5
+                
 def choose_algorithm():
     window.fill(WHITE)
     display_text("Choose algorithm!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
@@ -130,7 +162,7 @@ def main():
         #sys.exit()
  
     game_st = game.Game()
-    level = 1
+    level = choose_level()
 
     while True:
         res = False
@@ -206,7 +238,26 @@ def main():
                 if action == "restart":
                     continue 
                 elif action == "next":
-                    level = 1  
+                    level = 5  
+                else:
+                    pygame.quit()
+                    sys.exit()
+
+        elif level == 5:
+            game.build_level5(game_st)
+            if type == 1:
+                res = game.play(window, game_st)
+            else:
+                res = algorithm.ai_solve(window, type, game_st)
+                if not res:
+                    break
+            if res:
+                pygame.time.delay(500)
+                action = post_game_screen()
+                if action == "restart":
+                    continue 
+                elif action == "next":
+                    main()  
                 else:
                     pygame.quit()
                     sys.exit()
