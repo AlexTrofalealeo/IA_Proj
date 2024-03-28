@@ -128,7 +128,7 @@ def main():
             if type == 1:
                 res = game.play(window, game_st)
             elif type == 2:
-                res = algorithm.ai_solve(window, "dfs", game_st)
+                res = algorithm.ai_solve(window, "greedy", game_st)
                 if not res:
                     break
             if res:
