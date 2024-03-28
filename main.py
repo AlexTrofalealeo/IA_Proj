@@ -133,12 +133,13 @@ def choose_algorithm():
                    (HEIGHT // 2 + 180) <= event.pos[1] <= (HEIGHT // 2 + 180 + BUTTON_HEIGHT):
                     return "a*"
 
-def post_game_screen():
+def post_game_screen(score):
     window.fill(WHITE)
     display_text("Level Completed!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
-    draw_button("Restart Level", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
-    draw_button("Next Level", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
-    draw_button("Menu", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    display_text(f"Score: {score}", 40, WIDTH // 2, HEIGHT // 2 - 100,BLACK)
+    draw_button("Restart Level", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Next Level", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Menu", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 110, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
 
     pygame.display.update()
 
@@ -149,13 +150,13 @@ def post_game_screen():
                 sys.exit()
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 100 + BUTTON_HEIGHT):
+                   (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
                     return "restart"
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
+                   (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
                     return "next"
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
+                   (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 110 + BUTTON_HEIGHT):
                     main()
 
 # Main function
@@ -169,19 +170,19 @@ def main():
     level = choose_level()
 
     while True:
-        res = False
+        score = 0
         if level == 1:
             game.build_level1(game_st)
             if type == 1:
-                res = game.play(window, game_st)
+                score = game.play(window, game_st)
             else:
-                res = algorithm.ai_solve(window, type, game_st)
-                if not res:
+                score = algorithm.ai_solve(window, type, game_st)
+                if not score:
                     break
             
-            if res:
+            if score:
                 pygame.time.delay(500)
-                action = post_game_screen()
+                action = post_game_screen(score)
                 if action == "restart":
                     continue 
                 elif action == "next":
@@ -193,14 +194,14 @@ def main():
         elif level == 2:
             game.build_level2(game_st)
             if type == 1:
-                res = game.play(window, game_st)
+                score = game.play(window, game_st)
             else:
-                res = algorithm.ai_solve(window, type, game_st)
-                if not res:
+                score = algorithm.ai_solve(window, type, game_st)
+                if not score:
                     break
-            if res:
+            if score:
                 pygame.time.delay(500)
-                action = post_game_screen()
+                action = post_game_screen(score)
                 if action == "restart":
                     continue 
                 elif action == "next":
@@ -212,14 +213,14 @@ def main():
         elif level == 3:
             game.build_level3(game_st)
             if type == 1:
-                res = game.play(window, game_st)
+                score = game.play(window, game_st)
             else:
-                res = algorithm.ai_solve(window, type, game_st)
-                if not res:
+                score = algorithm.ai_solve(window, type, game_st)
+                if not score:
                     break
-            if res:
+            if score:
                 pygame.time.delay(500)
-                action = post_game_screen()
+                action = post_game_screen(score)
                 if action == "restart":
                     continue 
                 elif action == "next":
@@ -231,14 +232,14 @@ def main():
         elif level == 4:
             game.build_level4(game_st)
             if type == 1:
-                res = game.play(window, game_st)
+                score = game.play(window, game_st)
             else:
-                res = algorithm.ai_solve(window, type, game_st)
-                if not res:
+                score = algorithm.ai_solve(window, type, game_st)
+                if not score:
                     break
-            if res:
+            if score:
                 pygame.time.delay(500)
-                action = post_game_screen()
+                action = post_game_screen(score)
                 if action == "restart":
                     continue 
                 elif action == "next":
@@ -250,14 +251,14 @@ def main():
         elif level == 5:
             game.build_level5(game_st)
             if type == 1:
-                res = game.play(window, game_st)
+                score = game.play(window, game_st)
             else:
-                res = algorithm.ai_solve(window, type, game_st)
-                if not res:
+                score = algorithm.ai_solve(window, type, game_st)
+                if not score:
                     break
-            if res:
+            if score:
                 pygame.time.delay(500)
-                action = post_game_screen()
+                action = post_game_screen(score)
                 if action == "restart":
                     continue 
                 elif action == "next":

@@ -40,19 +40,19 @@ def ai_solve(window, alg, init_game_st):
     # Run algorithm
     if alg == "dfs":
         if not dfs(state):
-            return False
+            return 0
     elif alg == "bfs":
         if not bfs(state):
-            return False
+            return 0
     elif alg == "ids":
         if not ids(state):
-            return False
+            return 0
     elif alg == "greedy":
         if not greedy(state):
-            return False
+            return 0
     elif alg == "a*":
         if not a_star(state):
-            return False
+            return 0
     
     # Main loop for showing moves
     for move in state.path:
@@ -85,8 +85,12 @@ def ai_solve(window, alg, init_game_st):
         # Delay for visualization
         pygame.time.delay(200)
         #delay_timer += 200
-        
-    return True
+
+    # Calculate elapsed time
+    current_time = pygame.time.get_ticks()
+    elapsed_time = current_time - start_time - delay_timer
+
+    return round(((init_game_st.bestScore/len(state.path)) * 100) / ((elapsed_time/1000)*0.2))
 
 def dfs(state):
     # Test objective

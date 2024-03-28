@@ -12,6 +12,7 @@ class Game:
         self.free_atoms = []
         self.all = []
         self.objective = None
+        self.bestScore = 0
 
 
 def reset_visited(molecule):
@@ -61,6 +62,7 @@ def build_level1(game):
     game.free_atoms = [molecules.Molecule(5, 4, "O",2), molecules.Molecule(7, 3, "H")]
     game.all = [game.molecule] + game.free_atoms
     game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H")])])
+    game.bestScore = 8
 
 def build_level2(game):
     game.board = board.draw_board2()
@@ -69,6 +71,7 @@ def build_level2(game):
     game.free_atoms = [molecules.Molecule(4, 2, "H"), molecules.Molecule(6, 2, "H")]
     game.all = [game.molecule] + game.free_atoms
     game.objective = molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])
+    game.bestScore = 6
 
 def build_level3(game):
     game.board = board.draw_board3()
@@ -77,6 +80,7 @@ def build_level3(game):
     game.free_atoms = [molecules.Molecule(1, 2, "H"), molecules.Molecule(2, 5, "O", 2)]
     game.all = [game.molecule] + game.free_atoms
     game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"O", 0, [molecules.Molecule(0,0,"H")])])
+    game.bestScore = 10
 
 def build_level4(game):
     game.board = board.draw_board4()
@@ -85,6 +89,7 @@ def build_level4(game):
     game.free_atoms = [molecules.Molecule(2, 1, "H"), molecules.Molecule(4, 1, "H"), molecules.Molecule(4, 4, "N", 3)]
     game.all = [game.molecule] + game.free_atoms
     game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"N", 0, [molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])])
+    game.bestScore = 13
 
 def build_level5(game):
     game.board = board.draw_board5()
@@ -93,9 +98,10 @@ def build_level5(game):
     game.free_atoms = [molecules.Molecule(2, 3, "H"), molecules.Molecule(4, 5, "H")]
     game.all = [game.molecule] + game.free_atoms
     game.objective = molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])
+    game.bestScore = 13
 
 def play(window, game):
-
+    countMoves = 0
     # Start clock
     clock = pygame.time.Clock()
     start_time = pygame.time.get_ticks()
@@ -112,16 +118,16 @@ def play(window, game):
         window.fill((255, 255, 255))
         board.draw_board(window, game.board)
         molecules.draw(window, game.molecule, game.free_atoms)
-        pygame.display.update()
-        
+
         # Draw time
         board.draw_time(window, elapsed_time)
-        pygame.display.update()
         clock.tick(60)
 
+        pygame.display.update()
+        
         # Test objective
         if test_objective(game.molecule, game.objective):
-            return True
+            return round(((game.bestScore/countMoves) * 100) / ((elapsed_time/1000)*0.2))
     
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -133,29 +139,34 @@ def play(window, game):
                         moves_stack.append([(a.x,a.y) for a in game.all])
                         move_left(game.molecule, game)
                         check_overlap("left", game.molecule, game)
+                        countMoves+=1
                 elif event.key == pygame.K_RIGHT:
                     if can_move(+1, 0, game.molecule, game):
                         moves_stack.append([(a.x,a.y) for a in game.all])
                         move_right(game.molecule, game)
                         check_overlap("right", game.molecule, game)
+                        countMoves+=1
                 elif event.key == pygame.K_UP:
                     if can_move(0, -1, game.molecule, game):
                         moves_stack.append([(a.x,a.y) for a in game.all])
                         move_up(game.molecule, game)
                         check_overlap("up", game.molecule, game)
+                        countMoves+=1
                 elif event.key == pygame.K_DOWN:
                     if can_move(0, 1, game.molecule, game):
                         moves_stack.append([(a.x,a.y) for a in game.all])
                         move_down(game.molecule, game)
                         check_overlap("down", game.molecule, game)
+                        countMoves+=1
                 elif event.key == pygame.K_u:
                     if moves_stack:
                         last_move = moves_stack.pop()
+                        countMoves-=1
                     else:
                         last_move = []
                     undo_move(game, last_move)
                 elif event.key == pygame.K_r:
-                    return False
+                    return 0
                 molecular_bond(game.molecule, game.free_atoms)
                 break_molecular_bond(game.molecule, game)
 
