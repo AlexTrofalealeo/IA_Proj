@@ -322,47 +322,64 @@ def ids(state, depth=1):
 
 
 def greedy(state):
-    # Test if objective is reached
-    if game.test_objective(state.game.atom, state.game.objective):
-        return True
-    
+
+    while(not game.test_objective(state.game.atom, state.game.objective)):
     # Get possible moves
-    possible_moves = []
-    for (x, y) in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
-        if game.can_move(x, y, state.game.atom , state.game):
-            if x == -1:
-                possible_moves.append(game.move_left)
-            elif x == 1:
-                possible_moves.append(game.move_right)
-            elif y == -1:
-                possible_moves.append(game.move_up)
-            elif y == 1:
-                possible_moves.append(game.move_down)
-    
-    # Sort moves based on heuristic (proximity to objective)
-    possible_moves.sort(key=lambda move: heuristic(state, move))
-    print(possible_moves)
-    # Try possible moves
-    for move in possible_moves:
-        move(state.game.atom, state.game)
-        game.molecular_bond(state.game.atom, state.game.free_molecules)
-        game.break_molecular_bond(state.game.atom, state.game)
+        possible_moves = []
+        for (x, y) in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if game.can_move(x, y, state.game.atom , state.game):
+                if x == -1:
+                    possible_moves.append(game.move_left)
+                elif x == 1:
+                    possible_moves.append(game.move_right)
+                elif y == -1:
+                    possible_moves.append(game.move_up)
+                elif y == 1:
+                    possible_moves.append(game.move_down)
         
-        if greedy(state):
+                    
+        possible_moves.sort(key=lambda move: heuristic(state, move))
+        if(len(possible_moves)==0):
             return True
-        
-        # Undo the move if objective is not reached
-        game.undo_move(state.game.atom, state.game)
+        if(len(state.path)!=0):
+            if(possible_moves[0] == game.move_left and state.path[-1] == game.move_right and len(possible_moves)>1):
+              
+                possible_moves[1](state.game.atom, state.game)
+                state.path.append(possible_moves[1])
+            
+            elif(possible_moves[0] == game.move_right and state.path[-1] == game.move_left and len(possible_moves)>1):
+              
+                possible_moves[1](state.game.atom, state.game)
+                state.path.append(possible_moves[1])
+            elif(possible_moves[0] == game.move_up and state.path[-1] == game.move_down and len(possible_moves)>1):
+             
+                possible_moves[1](state.game.atom, state.game)
+                state.path.append(possible_moves[1])
+            elif(possible_moves[0] == game.move_down and state.path[-1] == game.move_up and len(possible_moves)>1):
+                
+                possible_moves[1](state.game.atom, state.game)
+                state.path.append(possible_moves[1])
+            else:
+                
+                possible_moves[0](state.game.atom, state.game)
+                state.path.append(possible_moves[0])
+
+        else:
+            possible_moves[0](state.game.atom, state.game)
+            state.path.append(possible_moves[0])
+
         game.molecular_bond(state.game.atom, state.game.free_molecules)
         game.break_molecular_bond(state.game.atom, state.game)
+
+    for i in state.path:
+        print(i)
     
-    # No solution found
-    return False
+    return True
+    
 
 
 def heuristic(state, move):
     
-    print("entrou")
     if(state.game.atom.conn_points == 0):
         if move==game.move_left:
             new_x = state.game.atom.adj[0].x -1
