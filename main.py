@@ -107,6 +107,7 @@ def choose_algorithm():
     draw_button("DFS", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
     draw_button("IDS", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
     draw_button("Greedy", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 110, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("A*", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 180, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
 
     pygame.display.update()
 
@@ -128,6 +129,9 @@ def choose_algorithm():
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 + 110) <= event.pos[1] <= (HEIGHT // 2 + 110 + BUTTON_HEIGHT):
                     return "greedy"
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 180) <= event.pos[1] <= (HEIGHT // 2 + 180 + BUTTON_HEIGHT):
+                    return "a*"
 
 def post_game_screen():
     window.fill(WHITE)

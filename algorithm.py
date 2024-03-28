@@ -50,6 +50,9 @@ def ai_solve(window, alg, init_game_st):
     elif alg == "greedy":
         if not greedy(state):
             return False
+    elif alg == "a*":
+        if not a_star(state):
+            return False
     
     # Main loop for showing moves
     for move in state.path:
@@ -393,6 +396,155 @@ def greedy(state):
     if state.path:
         state.path.pop()
     return False
+
+def a_star(state):
+
+    # Add first state positions
+    state.moves_stack = [([(a.x,a.y) for a in state.game.all],[])]
+    
+    queue = []
+    for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
+        if game.can_move(x, y, state.game.molecule, state.game):
+            if x == -1:
+                queue.append([game.move_left])
+            elif x == 1:
+                queue.append([game.move_right])
+            elif y == -1:
+                queue.append([game.move_up])
+            elif y == 1:
+                queue.append([game.move_down])
+
+    while queue:
+        if len(queue)==1:
+            possible_moves = queue.pop()
+        else:
+            queue.sort(key=lambda moves: len(moves) + a_star_heuristic(state, moves))
+            possible_moves = queue[0]
+            queue = queue[1:]
+
+        for i in range(0,len(possible_moves)):
+            # Move
+            possible_moves[i](state.game.molecule, state.game)
+            if possible_moves[i]==game.move_left:
+                game.check_overlap("left", state.game.molecule, state.game)            
+            elif possible_moves[i]==game.move_right:
+                game.check_overlap("right", state.game.molecule, state.game) 
+            elif possible_moves[i]==game.move_up:
+                game.check_overlap("up", state.game.molecule, state.game) 
+            elif possible_moves[i]==game.move_down:
+                game.check_overlap("down", state.game.molecule, state.game) 
+            game.molecular_bond(state.game.molecule, state.game.free_atoms)
+            game.break_molecular_bond(state.game.molecule, state.game)
+
+            # Add state positions
+            state.moves_stack.append(([(a.x,a.y) for a in state.game.all],possible_moves[:i+1]))
+
+        # Test objective
+        if game.test_objective(state.game.molecule, state.game.objective):
+            state.path = possible_moves
+            return True
+
+        # Get possible moves
+        for (x,y) in [(-1,0),(1,0),(0,-1),(0,1)]:
+            if game.can_move(x, y, state.game.molecule, state.game):
+                if x == -1:
+                    # Move
+                    game.move_left(state.game.molecule, state.game)
+                    game.check_overlap("left", state.game.molecule, state.game)            
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
+
+                    new_moves = possible_moves + [game.move_left]
+                    found = False
+                    for positions, moves in state.moves_stack:
+                        if [(a.x,a.y) for a in state.game.all] == positions:
+                            found = True
+                            game.undo_move(state.game, state.moves_stack[0][0])
+                            game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                            game.break_molecular_bond(state.game.molecule, state.game)
+                            if len(new_moves) + a_star_heuristic(state, new_moves) < len(moves) + a_star_heuristic(state, moves):
+                                queue.remove(moves)
+                                queue.append(new_moves)
+                                moves = new_moves
+                            break
+                    if not found:
+                        queue.append(new_moves)
+                elif x == 1:
+                    # Move
+                    game.move_right(state.game.molecule, state.game)
+                    game.check_overlap("right", state.game.molecule, state.game)            
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
+
+                    new_moves = possible_moves + [game.move_right]
+                    found = False
+                    for positions, moves in state.moves_stack:
+                        if [(a.x,a.y) for a in state.game.all] == positions:
+                            found = True
+                            game.undo_move(state.game, state.moves_stack[0][0])
+                            game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                            game.break_molecular_bond(state.game.molecule, state.game)
+                            if len(new_moves) + a_star_heuristic(state, new_moves) < len(moves) + a_star_heuristic(state, moves):
+                                queue.remove(moves)
+                                queue.append(new_moves)
+                                moves = new_moves
+                            break
+                    if not found:
+                        queue.append(new_moves)
+                elif y == -1:
+                    # Move
+                    game.move_up(state.game.molecule, state.game)
+                    game.check_overlap("up", state.game.molecule, state.game)            
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
+
+                    new_moves = possible_moves + [game.move_up]
+                    found = False
+                    for positions, moves in state.moves_stack:
+                        if [(a.x,a.y) for a in state.game.all] == positions:
+                            found = True
+                            game.undo_move(state.game, state.moves_stack[0][0])
+                            game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                            game.break_molecular_bond(state.game.molecule, state.game)
+                            if len(new_moves) + a_star_heuristic(state, new_moves) < len(moves) + a_star_heuristic(state, moves):
+                                queue.remove(moves)
+                                queue.append(new_moves)
+                                moves = new_moves
+                            break
+                    if not found:
+                        queue.append(new_moves)
+                elif y == 1:
+                    # Move
+                    game.move_down(state.game.molecule, state.game)
+                    game.check_overlap("down", state.game.molecule, state.game)            
+                    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                    game.break_molecular_bond(state.game.molecule, state.game)
+
+                    new_moves = possible_moves + [game.move_down]
+                    found = False
+                    for positions, moves in state.moves_stack:
+                        if [(a.x,a.y) for a in state.game.all] == positions:
+                            found = True
+                            game.undo_move(state.game, state.moves_stack[0][0])
+                            game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                            game.break_molecular_bond(state.game.molecule, state.game)
+                            if len(new_moves) + a_star_heuristic(state, new_moves) < len(moves) + a_star_heuristic(state, moves):
+                                queue.remove(moves)
+                                queue.append(new_moves)
+                                moves = new_moves
+                            break
+                    if not found:
+                        queue.append(new_moves)
+                
+                game.undo_move(state.game, state.moves_stack[-1][0])
+                game.molecular_bond(state.game.molecule, state.game.free_atoms)
+                game.break_molecular_bond(state.game.molecule, state.game)
+
+        game.undo_move(state.game, state.moves_stack[0][0])
+        game.molecular_bond(state.game.molecule, state.game.free_atoms)
+        game.break_molecular_bond(state.game.molecule, state.game)
+
+    return False
     
 
 
@@ -421,6 +573,31 @@ def heuristic(state, move):
         
     return min_dist
 
+def a_star_heuristic(state, moves):
+    last_move = [(a.x,a.y) for a in state.game.all]
+
+    for move in moves:
+        # Move
+        move(state.game.molecule, state.game)
+        if move==game.move_left:
+            game.check_overlap("left", state.game.molecule, state.game)            
+        elif move==game.move_right:
+            game.check_overlap("right", state.game.molecule, state.game) 
+        elif move==game.move_up:
+            game.check_overlap("up", state.game.molecule, state.game) 
+        elif move==game.move_down:
+            game.check_overlap("down", state.game.molecule, state.game) 
+        game.molecular_bond(state.game.molecule, state.game.free_atoms)
+        game.break_molecular_bond(state.game.molecule, state.game)
+
+    min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
+
+    # Undo last move
+    game.undo_move(state.game, last_move)
+    game.molecular_bond(state.game.molecule, state.game.free_atoms)
+    game.break_molecular_bond(state.game.molecule, state.game)
+        
+    return min_dist
 
 def find_next(molecule, objective, free_atoms):
     min_dist = math.inf
@@ -438,7 +615,8 @@ def find_next(molecule, objective, free_atoms):
         if val == False:
             for free in free_atoms:
                 if free.name == o.name:
-                    new_min = math.sqrt(pow(molecule.x - free.x,2) + pow(molecule.y - free.y,2))
+                    #new_min = math.sqrt(pow(molecule.x - free.x,2) + pow(molecule.y - free.y,2))
+                    new_min = abs(molecule.x - free.x) + abs(molecule.y - free.y)
                     if new_min < min_dist:
                         min_dist = new_min
     
