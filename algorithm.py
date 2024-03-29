@@ -568,7 +568,8 @@ def heuristic(state, move):
     game.molecular_bond(state.game.molecule, state.game.free_atoms)
     game.break_molecular_bond(state.game.molecule, state.game)
 
-    min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
+    #min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
+    min_dist = mst(state.game.molecule, state.game.objective, state.game.free_atoms)
 
     # Undo last move
     game.undo_move(state.game, last_move)
@@ -594,7 +595,8 @@ def a_star_heuristic(state, moves):
         game.molecular_bond(state.game.molecule, state.game.free_atoms)
         game.break_molecular_bond(state.game.molecule, state.game)
 
-    min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
+    #min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
+    min_dist = mst(state.game.molecule, state.game.objective, state.game.free_atoms)
 
     # Undo last move
     game.undo_move(state.game, last_move)
@@ -627,4 +629,33 @@ def find_next(molecule, objective, free_atoms):
     molecule.visited = False
     game.reset_visited(molecule)
     return min_dist
+
+def mst(molecule, objective, free_atoms):
+    if objective.adj:
+        min_dist = math.inf
+    else:
+        min_dist = 0
+    objectives_completed = 0
+    molecule.visited = True
+    for o in objective.adj:
+        val = False
+        for a in molecule.adj:
+            if o.name == a.name and not a.visited:
+                val = True
+                objectives_completed+=1
+                new_min = mst(a, o, free_atoms)
+                if new_min < min_dist:
+                    min_dist = new_min
+                a.visited = True
+                break
+        if val == False:
+            for free in free_atoms:
+                if free.name == o.name:
+                    new_min = abs(molecule.x - free.x) + abs(molecule.y - free.y) + mst(free, o, free_atoms)
+                    if new_min < min_dist:
+                        min_dist = new_min
+    
+    molecule.visited = False
+    game.reset_visited(molecule)
+    return min_dist - objectives_completed
 
