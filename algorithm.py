@@ -47,11 +47,17 @@ def ai_solve(window, alg, init_game_st):
     elif alg == "ids":
         if not ids(state):
             return 0
-    elif alg == "greedy":
-        if not greedy(state):
+    elif alg == "greedyfindNext":
+        if not greedy(state,"findNext"):
             return 0
-    elif alg == "a*":
-        if not a_star(state):
+    elif alg == "greedymst":
+        if not greedy(state,"mst"):
+            return 0
+    elif alg == "a*findNext":
+        if not a_star(state,"findNext"):
+            return 0
+    elif alg == "a*mst":
+        if not a_star(state,"mst"):
             return 0
     
     # Main loop for showing moves
@@ -330,7 +336,7 @@ def ids(state, depth=1):
     return False
 
 
-def greedy(state):
+def greedy(state,heuristicType):
 
     # Test objective
     if game.test_objective(state.game.molecule, state.game.objective):
@@ -349,7 +355,7 @@ def greedy(state):
             elif y == 1:
                 possible_moves.append(game.move_down)
     
-    possible_moves.sort(key=lambda move: heuristic(state, move))
+    possible_moves.sort(key=lambda move: heuristic(state, move,heuristicType))
     if not possible_moves:
         if state.path:
             state.path.pop()
@@ -377,7 +383,7 @@ def greedy(state):
         if [(a.x,a.y) for a in state.game.all] not in state.moves_stack:
                 state.path.append(move)
 
-                if greedy(state): # Success -> Objective found
+                if greedy(state,heuristicType): # Success -> Objective found
                     return True
                 else: # Failure -> Undo last move
                     if state.moves_stack:
@@ -401,7 +407,7 @@ def greedy(state):
         state.path.pop()
     return False
 
-def a_star(state):
+def a_star(state,heuristicType):
 
     # Add first state positions
     state.moves_stack = [([(a.x,a.y) for a in state.game.all],[])]
@@ -422,7 +428,7 @@ def a_star(state):
         if len(queue)==1:
             possible_moves = queue.pop()
         else:
-            queue.sort(key=lambda moves: len(moves) + a_star_heuristic(state, moves))
+            queue.sort(key=lambda moves: len(moves) + a_star_heuristic(state, moves,heuristicType))
             possible_moves = queue[0]
             queue = queue[1:]
 
@@ -466,7 +472,7 @@ def a_star(state):
                             game.undo_move(state.game, state.moves_stack[0][0])
                             game.molecular_bond(state.game.molecule, state.game.free_atoms)
                             game.break_molecular_bond(state.game.molecule, state.game)
-                            if len(new_moves) + a_star_heuristic(state, new_moves) < len(moves) + a_star_heuristic(state, moves):
+                            if len(new_moves) + a_star_heuristic(state, new_moves,heuristicType) < len(moves) + a_star_heuristic(state, moves,heuristicType):
                                 queue.remove(moves)
                                 queue.append(new_moves)
                                 moves = new_moves
@@ -488,7 +494,7 @@ def a_star(state):
                             game.undo_move(state.game, state.moves_stack[0][0])
                             game.molecular_bond(state.game.molecule, state.game.free_atoms)
                             game.break_molecular_bond(state.game.molecule, state.game)
-                            if len(new_moves) + a_star_heuristic(state, new_moves) < len(moves) + a_star_heuristic(state, moves):
+                            if len(new_moves) + a_star_heuristic(state, new_moves,heuristicType) < len(moves) + a_star_heuristic(state, moves,heuristicType):
                                 queue.remove(moves)
                                 queue.append(new_moves)
                                 moves = new_moves
@@ -510,7 +516,7 @@ def a_star(state):
                             game.undo_move(state.game, state.moves_stack[0][0])
                             game.molecular_bond(state.game.molecule, state.game.free_atoms)
                             game.break_molecular_bond(state.game.molecule, state.game)
-                            if len(new_moves) + a_star_heuristic(state, new_moves) < len(moves) + a_star_heuristic(state, moves):
+                            if len(new_moves) + a_star_heuristic(state, new_moves,heuristicType) < len(moves) + a_star_heuristic(state, moves,heuristicType):
                                 queue.remove(moves)
                                 queue.append(new_moves)
                                 moves = new_moves
@@ -532,7 +538,7 @@ def a_star(state):
                             game.undo_move(state.game, state.moves_stack[0][0])
                             game.molecular_bond(state.game.molecule, state.game.free_atoms)
                             game.break_molecular_bond(state.game.molecule, state.game)
-                            if len(new_moves) + a_star_heuristic(state, new_moves) < len(moves) + a_star_heuristic(state, moves):
+                            if len(new_moves) + a_star_heuristic(state, new_moves,heuristicType) < len(moves) + a_star_heuristic(state, moves,heuristicType):
                                 queue.remove(moves)
                                 queue.append(new_moves)
                                 moves = new_moves
@@ -552,7 +558,7 @@ def a_star(state):
     
 
 
-def heuristic(state, move):
+def heuristic(state, move, heuristicType):
     last_move = [(a.x,a.y) for a in state.game.all]
 
     # Move
@@ -567,9 +573,10 @@ def heuristic(state, move):
         game.check_overlap("down", state.game.molecule, state.game) 
     game.molecular_bond(state.game.molecule, state.game.free_atoms)
     game.break_molecular_bond(state.game.molecule, state.game)
-
-    #min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
-    min_dist = mst(state.game.molecule, state.game.objective, state.game.free_atoms)
+    if(heuristicType=="findNext"):
+        min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
+    if(heuristicType=="mst"):
+        min_dist = mst(state.game.molecule, state.game.objective, state.game.free_atoms)
 
     # Undo last move
     game.undo_move(state.game, last_move)
@@ -578,7 +585,7 @@ def heuristic(state, move):
         
     return min_dist
 
-def a_star_heuristic(state, moves):
+def a_star_heuristic(state, moves, heuristicType):
     last_move = [(a.x,a.y) for a in state.game.all]
 
     for move in moves:
@@ -595,8 +602,11 @@ def a_star_heuristic(state, moves):
         game.molecular_bond(state.game.molecule, state.game.free_atoms)
         game.break_molecular_bond(state.game.molecule, state.game)
 
-    #min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
-    min_dist = mst(state.game.molecule, state.game.objective, state.game.free_atoms)
+    if(heuristicType=="findNext"):
+        min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
+    if(heuristicType=="mst"):
+        min_dist = mst(state.game.molecule, state.game.objective, state.game.free_atoms)
+
 
     # Undo last move
     game.undo_move(state.game, last_move)

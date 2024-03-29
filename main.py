@@ -33,7 +33,7 @@ def draw_button(text, x, y, width, height, color):
 
 def main_menu():
     window.fill(WHITE)
-    display_text("SOKOBOND", 50, WIDTH // 2, HEIGHT // 4,BLACK)
+    display_text("SOKOBOND", 120, WIDTH // 2, HEIGHT // 4,BLACK)
     draw_button("Play Game", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
     draw_button("AI Playing", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
     draw_button("Settings", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
@@ -133,6 +133,29 @@ def choose_algorithm():
                    (HEIGHT // 2 + 180) <= event.pos[1] <= (HEIGHT // 2 + 180 + BUTTON_HEIGHT):
                     return "a*"
 
+
+def choose_heuristic():
+    window.fill(WHITE)
+    display_text("Choose heuristic!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
+    draw_button("Find Next", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("MST", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+
+    pygame.display.update()
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                if (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 100 + BUTTON_HEIGHT):
+                    return "findNext"
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
+                    return "mst"
+                
+            
 def post_game_screen(score):
     window.fill(WHITE)
     display_text("Level Completed!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
@@ -176,6 +199,9 @@ def main():
             if type == 1:
                 score = game.play(window, game_st)
             else:
+                if(type == "greedy" or type == "a*"):
+                    type=type+choose_heuristic()
+                
                 score = algorithm.ai_solve(window, type, game_st)
                 if not score:
                     break
@@ -196,6 +222,9 @@ def main():
             if type == 1:
                 score = game.play(window, game_st)
             else:
+                if(type == "greedy" or type == "a*"):
+                    type=type+choose_heuristic()
+                
                 score = algorithm.ai_solve(window, type, game_st)
                 if not score:
                     break
@@ -215,7 +244,11 @@ def main():
             if type == 1:
                 score = game.play(window, game_st)
             else:
+                if(type == "greedy" or type == "a*"):
+                    type=type+choose_heuristic()
+                
                 score = algorithm.ai_solve(window, type, game_st)
+               
                 if not score:
                     break
             if score:
@@ -234,6 +267,9 @@ def main():
             if type == 1:
                 score = game.play(window, game_st)
             else:
+                if(type == "greedy" or type == "a*"):
+                    type=type+choose_heuristic()
+                
                 score = algorithm.ai_solve(window, type, game_st)
                 if not score:
                     break
@@ -253,6 +289,9 @@ def main():
             if type == 1:
                 score = game.play(window, game_st)
             else:
+                if(type == "greedy" or type == "a*"):
+                    type=type+choose_heuristic()
+                
                 score = algorithm.ai_solve(window, type, game_st)
                 if not score:
                     break
