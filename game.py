@@ -2,6 +2,7 @@ import pygame
 import sys
 import board
 import molecules
+import algorithm
 
 
 
@@ -102,12 +103,13 @@ def build_level5(game):
 
 def play(window, game):
     countMoves = 0
+    countHints = 0
     # Start clock
     clock = pygame.time.Clock()
     start_time = pygame.time.get_ticks()
 
     # Initialize stack of previous moves
-    moves_stack = [[(a.x,a.y) for a in game.all]]
+    moves_stack = [] #[[(a.x,a.y) for a in game.all]]
 
     while True:
         # Calculate elapsed time
@@ -127,7 +129,7 @@ def play(window, game):
         
         # Test objective
         if test_objective(game.molecule, game.objective):
-            return round(((game.bestScore/countMoves) * 100) / ((elapsed_time/1000)*0.2))
+            return round(((game.bestScore/(countMoves+countHints)) * 100) / ((elapsed_time/1000)*0.2))
     
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -159,7 +161,10 @@ def play(window, game):
                         check_overlap("down", game.molecule, game)
                         countMoves+=1
                 elif event.key == pygame.K_u:
-                    if moves_stack:
+                    if len(moves_stack)==1:
+                            last_move = moves_stack[0]
+                            countMoves-=1
+                    elif moves_stack:
                         last_move = moves_stack.pop()
                         countMoves-=1
                     else:
@@ -167,6 +172,38 @@ def play(window, game):
                     undo_move(game, last_move)
                 elif event.key == pygame.K_r:
                     return 0
+                elif event.key == pygame.K_h:
+                    moves_stack.append([(a.x,a.y) for a in game.all])
+                    state = algorithm.State(game)
+                    algorithm.a_star(state)
+                    undo_move(game, moves_stack[-1])
+                    molecular_bond(game.molecule, game.free_atoms)
+                    break_molecular_bond(game.molecule, game)
+                    if state.path:
+                        move=state.path[0]
+                        move(game.molecule, game)
+                        if move==move_left:
+                            check_overlap("left", game.molecule, game)            
+                        elif move==move_right:
+                            check_overlap("right", game.molecule, game) 
+                        elif move==move_up:
+                            check_overlap("up", game.molecule, game) 
+                        elif move==move_down:
+                            check_overlap("down", game.molecule, game)
+                        countMoves+=1
+                        countHints+=1
+                    else:
+                        if len(moves_stack)==1:
+                            last_move = moves_stack[0]
+                            countMoves-=1
+                            countHints+=1
+                        elif moves_stack:
+                            last_move = moves_stack.pop()
+                            countMoves-=1
+                            countHints+=1
+                        else:
+                            last_move = []
+                        undo_move(game, last_move)
                 molecular_bond(game.molecule, game.free_atoms)
                 break_molecular_bond(game.molecule, game)
 

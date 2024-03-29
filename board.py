@@ -123,6 +123,21 @@ def draw_board(window, board):
                 if (i,j) == c[-1]:
                     draw_plus(window,i,j)
 
+    # Print controls
+    font = pygame.font.Font(None, 30)
+    text = font.render("Arrows: move", True, BLACK)
+    text_rect = text.get_rect(center=(window.get_width()-100, window.get_height() - 80))
+    window.blit(text, text_rect)
+    text = font.render("u: undo", True, BLACK)
+    text_rect = text.get_rect(center=(window.get_width()-100, window.get_height() - 60))
+    window.blit(text, text_rect)
+    text = font.render("r: reset", True, BLACK)
+    text_rect = text.get_rect(center=(window.get_width()-100, window.get_height() - 40))
+    window.blit(text, text_rect)
+    text = font.render("h: hint", True, BLACK)
+    text_rect = text.get_rect(center=(window.get_width()-100, window.get_height() - 20))
+    window.blit(text, text_rect)
+
 def draw_time(window, time):
     font = pygame.font.Font(None, 36)
     text = font.render(f"Time: {time} ms", True, BLACK)
