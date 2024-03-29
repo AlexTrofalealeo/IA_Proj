@@ -475,7 +475,8 @@ def a_star(state,heuristicType = "findNext"):
                             game.molecular_bond(state.game.molecule, state.game.free_atoms)
                             game.break_molecular_bond(state.game.molecule, state.game)
                             if len(new_moves) + a_star_heuristic(state, new_moves,heuristicType) < len(moves) + a_star_heuristic(state, moves,heuristicType):
-                                queue.remove(moves)
+                                if moves in queue:
+                                    queue.remove(moves)
                                 queue.append(new_moves)
                                 moves = new_moves
                             break
@@ -497,7 +498,8 @@ def a_star(state,heuristicType = "findNext"):
                             game.molecular_bond(state.game.molecule, state.game.free_atoms)
                             game.break_molecular_bond(state.game.molecule, state.game)
                             if len(new_moves) + a_star_heuristic(state, new_moves,heuristicType) < len(moves) + a_star_heuristic(state, moves,heuristicType):
-                                queue.remove(moves)
+                                if moves in queue:
+                                    queue.remove(moves)
                                 queue.append(new_moves)
                                 moves = new_moves
                             break
@@ -519,7 +521,8 @@ def a_star(state,heuristicType = "findNext"):
                             game.molecular_bond(state.game.molecule, state.game.free_atoms)
                             game.break_molecular_bond(state.game.molecule, state.game)
                             if len(new_moves) + a_star_heuristic(state, new_moves,heuristicType) < len(moves) + a_star_heuristic(state, moves,heuristicType):
-                                queue.remove(moves)
+                                if moves in queue:
+                                    queue.remove(moves)
                                 queue.append(new_moves)
                                 moves = new_moves
                             break
@@ -541,7 +544,8 @@ def a_star(state,heuristicType = "findNext"):
                             game.molecular_bond(state.game.molecule, state.game.free_atoms)
                             game.break_molecular_bond(state.game.molecule, state.game)
                             if len(new_moves) + a_star_heuristic(state, new_moves,heuristicType) < len(moves) + a_star_heuristic(state, moves,heuristicType):
-                                queue.remove(moves)
+                                if moves in queue:
+                                    queue.remove(moves)
                                 queue.append(new_moves)
                                 moves = new_moves
                             break

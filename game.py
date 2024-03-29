@@ -228,6 +228,8 @@ def can_move(x, y, molecule, game):
             if not can_move(x, y, m, game):
                 molecule.visited = False
                 return False
+    #check cut possibility
+    rem = cut(x, y, molecule, game)
     #check rotation possibility
     if check_rotation(x,y,molecule,game):
         if molecule.root_conn==-1 and len(molecule.adj)>1:
@@ -239,7 +241,7 @@ def can_move(x, y, molecule, game):
         molecule.visited=True
     #test can_move with adjacent molecules
     for a in molecule.adj:
-        if not a.visited:
+        if not a.visited and a not in rem:
             if not can_move(x, y, a, game):
                 molecule.visited = False
                 return False
@@ -327,7 +329,12 @@ def move_left(molecule, game):
     if check_rotation(-1,0,molecule,game):
         rotate(molecule, (molecule.x-1,molecule.y))
         return
-    cut("left", molecule, game)
+    for rem in cut(-1, 0, molecule, game):
+        molecule.adj.remove(rem)
+        rem.adj.remove(molecule)
+        rem.conn_points+=1
+        molecule.conn_points+=1
+        release_molecules(rem, game)
     molecule.visited = True
     molecule.x -= 1
     for a in molecule.adj:
@@ -339,7 +346,12 @@ def move_right(molecule, game):
     if check_rotation(1,0,molecule,game):
         rotate(molecule, (molecule.x+1,molecule.y))
         return
-    cut("right", molecule, game)
+    for rem in cut(1, 0, molecule, game):
+        molecule.adj.remove(rem)
+        rem.adj.remove(molecule)
+        rem.conn_points+=1
+        molecule.conn_points+=1
+        release_molecules(rem, game)
     molecule.visited = True
     molecule.x += 1
     for a in molecule.adj:
@@ -351,7 +363,12 @@ def move_up(molecule, game):
     if check_rotation(0,-1,molecule,game):
         rotate(molecule, (molecule.x,molecule.y-1))
         return
-    cut("up", molecule, game)
+    for rem in cut(0, -1, molecule, game):
+        molecule.adj.remove(rem)
+        rem.adj.remove(molecule)
+        rem.conn_points+=1
+        molecule.conn_points+=1
+        release_molecules(rem, game)
     molecule.visited = True
     molecule.y -= 1
     for a in molecule.adj:
@@ -363,7 +380,12 @@ def move_down(molecule, game):
     if check_rotation(0,1,molecule,game):
         rotate(molecule, (molecule.x,molecule.y+1))
         return
-    cut("down", molecule, game)
+    for rem in cut(0, 1, molecule, game):
+        molecule.adj.remove(rem)
+        rem.adj.remove(molecule)
+        rem.conn_points+=1
+        molecule.conn_points+=1
+        release_molecules(rem, game)
     molecule.visited = True
     molecule.y += 1
     for a in molecule.adj:
@@ -375,41 +397,40 @@ def undo_move(game, all):
     for i in range(0,len(all)):
         (game.all[i].x, game.all[i].y) = all[i]
 
-def cut(dir, molecule, game):
-    if dir=="left": #left
+def cut(x, y, molecule, game):
+    if x==-1: #left
         c1=1
         c2=3
-    elif dir=="right": #right
+    elif x==1: #right
         c1=0
         c2=2
-    elif dir=="up": #up
+    elif y==-1: #up
         c1=2
         c2=3
-    elif dir=="down": #down
+    elif y==1: #down
         c1=0
         c2=1
-    molecule.visited = True
-    rem = None
+    rem = []
     for cross in game.board.cross:
         if (molecule.x,molecule.y) == cross[c1]:
             for a in molecule.adj:
                 if (a.x,a.y) == cross[c2]:
-                    rem = a
-                else:
+                    rem.append(a)
+                """ else:
                     if not a.visited:
-                        cut(dir, a, game)
+                        cut(dir, a, game) 
             if rem is not None:
                 molecule.adj.remove(rem)
                 rem.adj.remove(molecule)
                 rem.conn_points+=1
                 molecule.conn_points+=1
                 release_molecules(rem, game)
-                rem = None      
+                rem = None """
         elif (molecule.x,molecule.y) == cross[c2]:
             for a in molecule.adj:
                 if (a.x,a.y) == cross[c1]:
-                    rem = a
-                else:
+                    rem.append(a)
+                """ else:
                     if not a.visited:
                         cut(dir, a, game)
             if rem is not None:
@@ -418,8 +439,8 @@ def cut(dir, molecule, game):
                 rem.conn_points+=1
                 molecule.conn_points+=1
                 release_molecules(rem, game)
-                rem = None
-    molecule.visited = False
+                rem = None """
+    return rem
 
 def check_rotation(x, y, molecule, game):
     if x==-1: #left
