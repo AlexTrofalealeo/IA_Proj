@@ -115,6 +115,25 @@ def draw_board6():
                      (2,3), (3,3)],]
     board.level=6
     return board
+
+def draw_board7():
+    board = Board(7, 6)
+    board.valid_pos = [ (1,1),(2,1),(3,1),(4,1),(5,1),
+                                    (3,2),
+                                    (3,3),
+                        (1,4),(2,4),(3,4),(4,4),(5,4)]
+    
+    board.circle = [[(2,1), (3,1),
+                     (2,2), (3,2)],
+                     [(3,1), (4,1),
+                     (3,2), (4,2)],
+                     [(2,3), (3,3),
+                     (2,4), (3,4)],
+                     [(3,3), (4,3),
+                     (3,4), (4,4)],]
+    board.level=7
+    return board
+
 def draw_board(window, board):
     for i in range(window.get_width() // SQUARE_SIZE):
         for j in range(window.get_height() // SQUARE_SIZE):
@@ -127,6 +146,7 @@ def draw_board(window, board):
                 if (board.level == 4): color = BLACK
                 if (board.level == 5): color = DARKER_GREEN
                 if (board.level == 6): color = CYAN
+                if (board.level == 7): color = (220, 186, 219)
                 board.border.append((i, j))
             else:
                 color = WHITE
@@ -144,16 +164,16 @@ def draw_board(window, board):
 
     # Print controls
     font = pygame.font.Font(None, 30)
-    text = font.render("Arrows: move", True, BLACK)
+    text = font.render("Arrows: MOVE", True, BLACK)
     text_rect = text.get_rect(center=(window.get_width()-100, window.get_height() - 80))
     window.blit(text, text_rect)
-    text = font.render("u: undo", True, BLACK)
+    text = font.render("u: UNDO", True, BLACK)
     text_rect = text.get_rect(center=(window.get_width()-100, window.get_height() - 60))
     window.blit(text, text_rect)
-    text = font.render("r: reset", True, BLACK)
+    text = font.render("r: RESET", True, BLACK)
     text_rect = text.get_rect(center=(window.get_width()-100, window.get_height() - 40))
     window.blit(text, text_rect)
-    text = font.render("h: hint", True, BLACK)
+    text = font.render("h: HINT", True, BLACK)
     text_rect = text.get_rect(center=(window.get_width()-100, window.get_height() - 20))
     window.blit(text, text_rect)
 

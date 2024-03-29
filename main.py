@@ -70,13 +70,14 @@ def main_menu():
 # Post-game screen
 def choose_level():
     window.fill(WHITE)
-    display_text("Choose level!", 50, WIDTH // 2, HEIGHT // 2 - 240,BLACK)
-    draw_button("Level 1", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 170, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
-    draw_button("Level 2", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
-    draw_button("Level 3", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
-    draw_button("Level 4", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
-    draw_button("Level 5", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 110, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
-    draw_button("Level 6", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 180, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    display_text("Choose level!", 50, WIDTH // 2, HEIGHT // 2 - 310,BLACK)
+    draw_button("Level 1", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 240, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 2", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 170, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 3", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 4", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 5", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 6", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 110, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
+    draw_button("Level 7", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 180, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
     draw_button("Back", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 250, BUTTON_WIDTH, BUTTON_HEIGHT, BLACK)
 
     pygame.display.update()
@@ -88,23 +89,26 @@ def choose_level():
                 sys.exit()
             elif event.type == pygame.MOUSEBUTTONDOWN:
                 if (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 - 170) <= event.pos[1] <= (HEIGHT // 2 - 170 + BUTTON_HEIGHT):
+                   (HEIGHT // 2 - 240) <= event.pos[1] <= (HEIGHT // 2 - 240 + BUTTON_HEIGHT):
                     return 1
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 100 + BUTTON_HEIGHT):
+                   (HEIGHT // 2 - 170) <= event.pos[1] <= (HEIGHT // 2 - 170 + BUTTON_HEIGHT):
                     return 2
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
+                   (HEIGHT // 2 - 100) <= event.pos[1] <= (HEIGHT // 2 - 100 + BUTTON_HEIGHT):
                     return 3
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
+                   (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
                     return 4
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 + 110) <= event.pos[1] <= (HEIGHT // 2 + 110 + BUTTON_HEIGHT):
+                   (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
                     return 5
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 + 180) <= event.pos[1] <= (HEIGHT // 2 + 180 + BUTTON_HEIGHT):
+                   (HEIGHT // 2 + 110) <= event.pos[1] <= (HEIGHT // 2 + 110 + BUTTON_HEIGHT):
                     return 6
+                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
+                   (HEIGHT // 2 + 180) <= event.pos[1] <= (HEIGHT // 2 + 180 + BUTTON_HEIGHT):
+                    return 7
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 + 250) <= event.pos[1] <= (HEIGHT // 2 + 250 + BUTTON_HEIGHT):
                     main()
@@ -321,6 +325,28 @@ def main():
         
         elif level == 6:
             game.build_level6(game_st)
+            if type == 1:
+                score = game.play(window, game_st)
+            else:
+                if(type == "greedy" or type == "a*"):
+                    type=type+choose_heuristic()
+                
+                score = algorithm.ai_solve(window, type, game_st)
+                if not score:
+                    break
+            if score:
+                pygame.time.delay(500)
+                action = post_game_screen(score)
+                if action == "restart":
+                    continue 
+                elif action == "next":
+                    level = 7  
+                else:
+                    pygame.quit()
+                    sys.exit()
+            
+        elif level == 7:
+            game.build_level7(game_st)
             if type == 1:
                 score = game.play(window, game_st)
             else:

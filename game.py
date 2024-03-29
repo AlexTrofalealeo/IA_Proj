@@ -110,6 +110,15 @@ def build_level6(game):
     game.objective = molecules.Molecule(0,0,"N",0,[molecules.Molecule(0,0,"H"),molecules.Molecule(0,0,"H"),molecules.Molecule(0,0,"H")])
     game.bestScore = 13
 
+def build_level7(game):
+    game.board = board.draw_board7()
+    game.molecule = molecules.Molecule(1, 1, "H")
+    game.molecule.root_conn=-1
+    game.free_atoms = [molecules.Molecule(1, 4, "H"), molecules.Molecule(5, 1, "O", 2), molecules.Molecule(5, 4, "O", 2)]
+    game.all = [game.molecule] + game.free_atoms
+    game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"O", 0,[molecules.Molecule(0,0,"O", 0,[molecules.Molecule(0,0,"H")])])])
+    game.bestScore = 13    
+
 def play(window, game):
     countMoves = 0
     countHints = 0

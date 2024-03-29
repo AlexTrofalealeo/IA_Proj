@@ -28,6 +28,8 @@ def ai_solve(window, alg, init_game_st):
         game.build_level5(game_st)
     elif init_game_st.board.level == 6:
         game.build_level6(game_st)
+    elif init_game_st.board.level == 7:
+        game.build_level7(game_st)
 
     window.fill((255, 255, 255))
     board.draw_board(window, game_st.board)
