@@ -247,13 +247,18 @@ def can_move(x, y, molecule, game):
         elif not single_adjacency(molecule):
             molecule.visited = False
             return False
-        molecule.visited=True
-    #test can_move with adjacent molecules
-    for a in molecule.adj:
-        if not a.visited and a not in rem:
-            if not can_move(x, y, a, game):
+        for a in molecule.adj:
+            if (a.x+x,a.y+y) == (molecule.x,molecule.y):
                 molecule.visited = False
                 return False
+        molecule.visited=True
+    #test can_move with adjacent molecules
+    else:
+        for a in molecule.adj:
+            if not a.visited and a not in rem:
+                if not can_move(x, y, a, game):
+                    molecule.visited = False
+                    return False
     molecule.visited = False
     return True
 
