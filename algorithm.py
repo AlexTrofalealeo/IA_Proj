@@ -26,6 +26,8 @@ def ai_solve(window, alg, init_game_st):
         game.build_level4(game_st)
     elif init_game_st.board.level == 5:
         game.build_level5(game_st)
+    elif init_game_st.board.level == 6:
+        game.build_level6(game_st)
 
     window.fill((255, 255, 255))
     board.draw_board(window, game_st.board)
@@ -407,7 +409,7 @@ def greedy(state,heuristicType):
         state.path.pop()
     return False
 
-def a_star(state,heuristicType):
+def a_star(state,heuristicType = "findNext"):
 
     # Add first state positions
     state.moves_stack = [([(a.x,a.y) for a in state.game.all],[])]

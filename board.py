@@ -11,6 +11,8 @@ LIGHT_RED = (255,129,115)
 GREEN = (0, 213, 0)
 YELLOW = (255,209,82) 
 BLACK = (44, 46, 46)
+CYAN = (40,204,153)
+DARKER_GREEN = (95,177,93)
 
 class Board:
     def __init__(self, width, height):
@@ -97,6 +99,22 @@ def draw_board5():
     board.level=5
     return board
 
+def draw_board6():
+    board = Board(8, 5)
+    board.valid_pos = [ (1,1),(2,1),(3,1),      (5,1),
+                        (1,2),(2,2),(3,2),(4,2),(5,2),(6,2),
+                        (1,3),(2,3),(3,3)]
+    
+    board.cross = [[(1,1), (2,1),
+                     (1,2), (2,2)],
+                     [(1,2), (2,2),
+                     (1,3), (2,3)],
+                     [(2,1), (3,1),
+                     (2,2), (3,2)],
+                     [(2,2), (3,2),
+                     (2,3), (3,3)],]
+    board.level=6
+    return board
 def draw_board(window, board):
     for i in range(window.get_width() // SQUARE_SIZE):
         for j in range(window.get_height() // SQUARE_SIZE):
@@ -107,7 +125,8 @@ def draw_board(window, board):
                 if (board.level == 2): color = LIGHT_RED
                 if (board.level == 3): color = LIGHT_BLUE
                 if (board.level == 4): color = BLACK
-                if (board.level == 5): color = (95,177,93)
+                if (board.level == 5): color = DARKER_GREEN
+                if (board.level == 6): color = CYAN
                 board.border.append((i, j))
             else:
                 color = WHITE
