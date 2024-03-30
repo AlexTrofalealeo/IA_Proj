@@ -1,3 +1,6 @@
+""" main.py:
+- Consists of the game loop and game menus.
+"""
 import pygame
 import sys
 import game
@@ -8,6 +11,11 @@ WIDTH = 1500
 HEIGHT = 700
 BUTTON_WIDTH = 200
 BUTTON_HEIGHT = 50
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+MAINCOLOR = (0, 100, 200)
+GRAY = (128, 128, 128)
+DARKER_GREEN = (95,177,93)
 
 
 pygame.init()
@@ -15,23 +23,38 @@ pygame.init()
 window = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Sokobond")
 
-WHITE = (255, 255, 255)
-BLACK = (0, 0, 0)
-MAINCOLOR = (0, 100, 200)
-GRAY = (128, 128, 128)
-DARKER_GREEN = (95,177,93)
-
+""" Prints text
+Args:
+    - text: text to be printed
+    - font_size: text font size
+    - x: horizontal position
+    - y: vertical position
+    - color: text color
+"""  
 def display_text(text, font_size, x, y, color=WHITE):
     font = pygame.font.Font(None, font_size)
     text_surface = font.render(text, True, color)
     text_rect = text_surface.get_rect(center=(x, y))
     window.blit(text_surface, text_rect)
 
+""" Draws a button
+Args:
+    - text: button text
+    - x: horizontal position
+    - y: vertical position
+    - width: button width
+    - height: button height
+    - color: button color
+"""  
 def draw_button(text, x, y, width, height, color):
     pygame.draw.rect(window, color, (x, y, width, height))
     display_text(text, 30, x + width // 2, y + height // 2)
 
+""" Shows the home menu
 
+Returns:
+    - action to execute
+"""  
 def main_menu():
     window.fill(WHITE)
     display_text("SOKOBOND", 120, WIDTH // 2, HEIGHT // 4,BLACK)
@@ -67,7 +90,10 @@ def main_menu():
                     pygame.quit()
                     sys.exit()
 
-# Post-game screen
+""" Shows the level choice menu
+Returns:
+    - level to play
+"""  
 def choose_level():
     window.fill(WHITE)
     display_text("Choose level!", 50, WIDTH // 2, HEIGHT // 2 - 310,BLACK)
@@ -112,7 +138,11 @@ def choose_level():
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 + 250) <= event.pos[1] <= (HEIGHT // 2 + 250 + BUTTON_HEIGHT):
                     main()
-                
+
+""" Shows the algorithm choice menu
+Returns:
+    - algorithm to use
+"""           
 def choose_algorithm():
     window.fill(WHITE)
     display_text("Choose algorithm!", 50, WIDTH // 2, HEIGHT // 2 - 240,BLACK)
@@ -150,7 +180,10 @@ def choose_algorithm():
                    (HEIGHT // 2 + 180) <= event.pos[1] <= (HEIGHT // 2 + 180 + BUTTON_HEIGHT):
                     main()
 
-
+""" Shows the heuristic choice menu
+Returns:
+    - heuristic to use
+"""  
 def choose_heuristic():
     window.fill(WHITE)
     display_text("Choose heuristic!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
@@ -172,7 +205,12 @@ def choose_heuristic():
                    (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
                     return "mst"
                 
-            
+""" Shows the post game screen
+Args:
+    - score: level score
+Returns:
+    - action to execute
+"""       
 def post_game_screen(score):
     window.fill(WHITE)
     display_text("Level Completed!", 50, WIDTH // 2, HEIGHT // 4,BLACK)
@@ -199,7 +237,7 @@ def post_game_screen(score):
                    (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 110 + BUTTON_HEIGHT):
                     main()
 
-# Main function
+""" Game loop """
 def main():
     type = main_menu()
     #if not 0 < type < 3:
@@ -212,7 +250,7 @@ def main():
     while True:
         score = 0
         if level == 1:
-            game.build_level1(game_st)
+            game_st.build_level1()
             if type == 1:
                 score = game.play(window, game_st)
             else:
@@ -235,7 +273,7 @@ def main():
                     sys.exit()
                     
         elif level == 2:
-            game.build_level2(game_st)
+            game_st.build_level2()
             if type == 1:
                 score = game.play(window, game_st)
             else:
@@ -257,7 +295,7 @@ def main():
                     sys.exit()
 
         elif level == 3:
-            game.build_level3(game_st)
+            game_st.build_level3()
             if type == 1:
                 score = game.play(window, game_st)
             else:
@@ -280,7 +318,7 @@ def main():
                     sys.exit()
 
         elif level == 4:
-            game.build_level4(game_st)
+            game_st.build_level4()
             if type == 1:
                 score = game.play(window, game_st)
             else:
@@ -302,7 +340,7 @@ def main():
                     sys.exit()
 
         elif level == 5:
-            game.build_level5(game_st)
+            game_st.build_level5()
             if type == 1:
                 score = game.play(window, game_st)
             else:
@@ -324,7 +362,7 @@ def main():
                     sys.exit()
         
         elif level == 6:
-            game.build_level6(game_st)
+            game_st.build_level6()
             if type == 1:
                 score = game.play(window, game_st)
             else:
@@ -346,7 +384,7 @@ def main():
                     sys.exit()
             
         elif level == 7:
-            game.build_level7(game_st)
+            game_st.build_level7()
             if type == 1:
                 score = game.play(window, game_st)
             else:

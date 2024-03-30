@@ -1,3 +1,6 @@
+""" molecules.py:
+- Consists of the atom object and atom drawing.
+"""
 import pygame
 import math
 
@@ -10,7 +13,21 @@ atom_colors = {"O" : (100,149,237),
                "N" : (154,205,50),
                "C" : (255,255,102)}
 
+""" Molecule class:
+- Consists of the atoms present on the board and their elements.
+
+Args:
+    - x: Horizontal position.
+    - y: Vertical position.
+    - name: atom name.
+    - conn_points: number of connections that atom can establish.
+    - adj: list of Molecule class objects that the atom is linked to.
+    - visited: visited state of the atom.
+    - root_conn: number of paths to the main atom.
+    - electron_angle: angle of the electron.
+"""
 class Molecule:
+    # Initializes a Molecule object
     def __init__(self, x, y, name, conn_points=1, adj=None):
         self.x = x
         self.y = y
@@ -21,6 +38,12 @@ class Molecule:
         self.root_conn = 0
         self.electron_angle = 0
 
+""" Draws all atoms on the board
+Args:
+    - window: pygame window
+    - molecule: player molecule
+    - atoms: free atoms
+"""
 def draw(window, molecule, atoms):
     molecule.visited = True
     for m in atoms:
@@ -34,6 +57,11 @@ def draw(window, molecule, atoms):
             draw_molecule(window, a)
     molecule.visited = False
 
+""" Draws the atoms adjacent to the molecule
+Args:
+    - window: pygame window
+    - molecule: molecule to be drawn
+"""
 def draw_molecule(window, molecule):
     molecule.visited = True
     draw_atom(window, molecule, RADIUS//8)
@@ -43,6 +71,12 @@ def draw_molecule(window, molecule):
             draw_molecule(window, a)
     molecule.visited = False
 
+""" Draws a atom
+Args:
+    - window: pygame window
+    - mol: atom to be drawn
+    - border: width of the atom's border
+"""
 def draw_atom(window, mol, border):
     mol_color = atom_colors.get(mol.name)
 
@@ -68,7 +102,12 @@ def draw_atom(window, mol, border):
 
         mol.electron_angle += (SPEED / mol.conn_points)
 
-    
+""" Draws the connection between two atoms
+Args:
+    - window: pygame window
+    - mol1: first atom
+    - mol2: second atom
+"""
 def draw_connection(window, mol1, mol2):
     if mol1.x==mol2.x+1 and mol1.y==mol2.y: # 2-1
         pygame.draw.line(window, (0, 0, 0), (mol1.x * SQUARE_SIZE + SQUARE_SIZE // 2 - RADIUS, mol1.y * SQUARE_SIZE + SQUARE_SIZE // 2), (mol2.x * SQUARE_SIZE + SQUARE_SIZE // 2 + RADIUS, mol2.y * SQUARE_SIZE + SQUARE_SIZE // 2), 3)

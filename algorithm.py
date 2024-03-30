@@ -1,35 +1,54 @@
+""" algorithm.py:
+- Consists of the game solving algorithms, AI game states and the AI level loop.
+"""
 import pygame
 import game
 import board
 import molecules
 import math
 
+""" State class:
+- Consists of the AI game state.
 
+Args:
+    - game: Game class object with the game state.
+    - path: list of the moves performed to get to the objective.
+    - moves_stack: list of positions already visited.
+"""
 class State:
+    # Initializes a State object
     def __init__(self, game_st):
         self.game = game_st
         self.path = []
         self.moves_stack = []
 
+""" AI game level loop 
+Args:
+    - window: pygame window
+    - alg: algorithm to use
+    - init_game_st: game state
+Returns:
+    - level score
+"""
 def ai_solve(window, alg, init_game_st):
     state = State(init_game_st)
 
     # Get initial game state -> drawing purposes
     game_st = game.Game()
     if init_game_st.board.level == 1:
-        game.build_level1(game_st)
+        game_st.build_level1()
     elif init_game_st.board.level == 2:
-        game.build_level2(game_st)
+        game_st.build_level2()
     elif init_game_st.board.level == 3:
-        game.build_level3(game_st)
+        game_st.build_level3()
     elif init_game_st.board.level == 4:
-        game.build_level4(game_st)
+        game_st.build_level4()
     elif init_game_st.board.level == 5:
-        game.build_level5(game_st)
+        game_st.build_level5()
     elif init_game_st.board.level == 6:
-        game.build_level6(game_st)
+        game_st.build_level6()
     elif init_game_st.board.level == 7:
-        game.build_level7(game_st)
+        game_st.build_level7()
 
     window.fill((255, 255, 255))
     board.draw_board(window, game_st.board)
@@ -63,7 +82,7 @@ def ai_solve(window, alg, init_game_st):
     elif alg == "a*mst":
         if not a_star(state,"mst"):
             return 0
-    
+        
     # Main loop for showing moves
     for move in state.path:
         move(game_st.molecule, game_st)
@@ -92,9 +111,8 @@ def ai_solve(window, alg, init_game_st):
         pygame.display.update()
         clock.tick(60)
         
-        # Delay for visualization
+        # Delay for visualization (estimated time it takes for a human to press a key)
         pygame.time.delay(200)
-        #delay_timer += 200
 
     # Calculate elapsed time
     current_time = pygame.time.get_ticks()
@@ -102,6 +120,12 @@ def ai_solve(window, alg, init_game_st):
 
     return round(((init_game_st.bestScore/len(state.path)) * 100) / ((elapsed_time/1000)*0.2))
 
+""" Solves the game using the DFS (Depth-First Search) algorithm
+Args:
+    - state: AI game state
+Returns:
+    - True if the game was solved and False otherwise
+"""
 def dfs(state):
     # Test objective
     if game.test_objective(state.game.molecule, state.game.objective):
@@ -167,7 +191,12 @@ def dfs(state):
         state.path.pop()
     return False
 
-
+""" Solves the game using the BFS (Breadth-First Search) algorithm
+Args:
+    - state: AI game state
+Returns:
+    - True if the game was solved and False otherwise
+"""
 def bfs(state):
     # Add first state positions
     state.moves_stack = [[(a.x,a.y) for a in state.game.all]]
@@ -271,6 +300,13 @@ def bfs(state):
 
     return False
 
+""" Solves the game using the IDS (Iterative Deepening Search) algorithm
+Args:
+    - state: AI game state
+    - depth: search depth
+Returns:
+    - True if the game was solved and False otherwise
+"""
 def ids(state, depth=1):
     # Test objective
     if game.test_objective(state.game.molecule, state.game.objective):
@@ -339,7 +375,13 @@ def ids(state, depth=1):
             return True
     return False
 
-
+""" Solves the game using the Greedy algorithm
+Args:
+    - state: AI game state
+    - heuristicType: heuristic to be used
+Returns:
+    - True if the game was solved and False otherwise
+"""
 def greedy(state,heuristicType):
 
     # Test objective
@@ -411,7 +453,14 @@ def greedy(state,heuristicType):
         state.path.pop()
     return False
 
-def a_star(state,heuristicType = "findNext"):
+""" Solves the game using the A* algorithm
+Args:
+    - state: AI game state
+    - heuristicType: heuristic to be used
+Returns:
+    - True if the game was solved and False otherwise
+"""
+def a_star(state,heuristicType="mst"):
 
     # Add first state positions
     state.moves_stack = [([(a.x,a.y) for a in state.game.all],[])]
@@ -564,8 +613,14 @@ def a_star(state,heuristicType = "findNext"):
 
     return False
     
-
-
+""" Calculates an heuristic distance to the objective for the Greedy algorithm
+Args:
+    - state: AI game state
+    - move: move to perform
+    - heuristicType: heuristic to be used
+Returns:
+    - heuristic distance to the objective
+"""
 def heuristic(state, move, heuristicType):
     last_move = [(a.x,a.y) for a in state.game.all]
 
@@ -581,9 +636,11 @@ def heuristic(state, move, heuristicType):
         game.check_overlap("down", state.game.molecule, state.game) 
     game.molecular_bond(state.game.molecule, state.game.free_atoms)
     game.break_molecular_bond(state.game.molecule, state.game)
+
+    # Choose heuristic
     if(heuristicType=="findNext"):
         min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
-    if(heuristicType=="mst"):
+    elif(heuristicType=="mst"):
         min_dist = mst(state.game.molecule, state.game.objective, state.game.free_atoms)
 
     # Undo last move
@@ -593,6 +650,14 @@ def heuristic(state, move, heuristicType):
         
     return min_dist
 
+""" Calculates an heuristic distance to the objective for the A* algorithm
+Args:
+    - state: AI game state
+    - moves: moves to perform
+    - heuristicType: heuristic to be used
+Returns:
+    - heuristic distance to the objective
+"""
 def a_star_heuristic(state, moves, heuristicType):
     last_move = [(a.x,a.y) for a in state.game.all]
 
@@ -610,9 +675,10 @@ def a_star_heuristic(state, moves, heuristicType):
         game.molecular_bond(state.game.molecule, state.game.free_atoms)
         game.break_molecular_bond(state.game.molecule, state.game)
 
+    # Choose heuristic
     if(heuristicType=="findNext"):
         min_dist = find_next(state.game.molecule, state.game.objective, state.game.free_atoms)
-    if(heuristicType=="mst"):
+    elif(heuristicType=="mst"):
         min_dist = mst(state.game.molecule, state.game.objective, state.game.free_atoms)
 
 
@@ -623,13 +689,24 @@ def a_star_heuristic(state, moves, heuristicType):
         
     return min_dist
 
+""" Calculates the distance to the closest objective using the distance between two points formula
+Args:
+    - molecule: molecule to check objective
+    - objective: final molecule state
+    - free_atoms: list of free atoms
+Returns:
+    - distance to the closest objective
+"""
 def find_next(molecule, objective, free_atoms):
-    min_dist = math.inf
+    if objective.adj:
+        min_dist = math.inf
+    else:
+        min_dist = 0
     molecule.visited = True
     for o in objective.adj:
         val = False
         for a in molecule.adj:
-            if o.name == a.name and not a.visited:
+            if o.name == a.name and not a.visited: # One objective found
                 val = True
                 new_min = find_next(a, o, free_atoms)
                 if new_min < min_dist:
@@ -639,8 +716,8 @@ def find_next(molecule, objective, free_atoms):
         if val == False:
             for free in free_atoms:
                 if free.name == o.name:
-                    #new_min = math.sqrt(pow(molecule.x - free.x,2) + pow(molecule.y - free.y,2))
-                    new_min = abs(molecule.x - free.x) + abs(molecule.y - free.y)
+                    # Calculate closest objective distance
+                    new_min = math.sqrt(pow(molecule.x - free.x,2) + pow(molecule.y - free.y,2))
                     if new_min < min_dist:
                         min_dist = new_min
     
@@ -648,6 +725,14 @@ def find_next(molecule, objective, free_atoms):
     game.reset_visited(molecule)
     return min_dist
 
+""" Calculates the heuristic distance according to the distance to the global objective and the objectives already achieved
+Args:
+    - molecule: molecule to check objective
+    - objective: final molecule state
+    - free_atoms: list of free atoms
+Returns:
+    - distance to the global objective taking into account the objectives already achieved
+"""
 def mst(molecule, objective, free_atoms):
     if objective.adj:
         min_dist = math.inf
@@ -658,7 +743,7 @@ def mst(molecule, objective, free_atoms):
     for o in objective.adj:
         val = False
         for a in molecule.adj:
-            if o.name == a.name and not a.visited:
+            if o.name == a.name and not a.visited: # One objective found
                 val = True
                 objectives_completed+=1
                 new_min = mst(a, o, free_atoms)
@@ -669,6 +754,7 @@ def mst(molecule, objective, free_atoms):
         if val == False:
             for free in free_atoms:
                 if free.name == o.name:
+                    # Calculate global objective distance
                     new_min = abs(molecule.x - free.x) + abs(molecule.y - free.y) + mst(free, o, free_atoms)
                     if new_min < min_dist:
                         min_dist = new_min
