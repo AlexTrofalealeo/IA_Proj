@@ -60,8 +60,6 @@ def main_menu():
     display_text("SOKOBOND", 120, WIDTH // 2, HEIGHT // 4,BLACK)
     draw_button("Play Game", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 100, BUTTON_WIDTH, BUTTON_HEIGHT, DARKER_GREEN)
     draw_button("AI Playing", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 - 30, BUTTON_WIDTH, BUTTON_HEIGHT, DARKER_GREEN)
-    draw_button("Settings", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 40, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
-    draw_button("About", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 110, BUTTON_WIDTH, BUTTON_HEIGHT, MAINCOLOR)
     draw_button("Quit", WIDTH // 2 - BUTTON_WIDTH // 2, HEIGHT // 2 + 180, BUTTON_WIDTH, BUTTON_HEIGHT, BLACK)
     pygame.display.update()
 
@@ -77,14 +75,6 @@ def main_menu():
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 - 30) <= event.pos[1] <= (HEIGHT // 2 - 30 + BUTTON_HEIGHT):
                     return  choose_algorithm()
-                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 + 40) <= event.pos[1] <= (HEIGHT // 2 + 40 + BUTTON_HEIGHT):
-
-                    pass 
-                elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
-                   (HEIGHT // 2 + 110) <= event.pos[1] <= (HEIGHT // 2 + 110 + BUTTON_HEIGHT):
-   
-                    pass 
                 elif (WIDTH // 2 - BUTTON_WIDTH // 2) <= event.pos[0] <= (WIDTH // 2 + BUTTON_WIDTH // 2) and \
                    (HEIGHT // 2 + 180) <= event.pos[1] <= (HEIGHT // 2 + 180 + BUTTON_HEIGHT):
                     pygame.quit()
