@@ -6,6 +6,7 @@ import sys
 import board
 import molecules
 import algorithm
+import main
 
 
 """ Game class:
@@ -44,9 +45,9 @@ class Game:
     def build_level2(game):
         game.board = board.Board()
         game.board.build_board2()
-        game.molecule = molecules.Molecule(2, 2, "O", 2)
+        game.molecule = molecules.Molecule(2, 3, "O", 2)
         game.molecule.root_conn=-1
-        game.free_atoms = [molecules.Molecule(4, 2, "H"), molecules.Molecule(6, 2, "H")]
+        game.free_atoms = [molecules.Molecule(4, 3, "H"), molecules.Molecule(6, 3, "H")]
         game.all = [game.molecule] + game.free_atoms
         game.objective = molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])
         game.bestScore = 6
@@ -55,9 +56,9 @@ class Game:
     def build_level3(game):
         game.board = board.Board()
         game.board.build_board3()
-        game.molecule = molecules.Molecule(1, 4, "H")
+        game.molecule = molecules.Molecule(2, 5, "H")
         game.molecule.root_conn=-1
-        game.free_atoms = [molecules.Molecule(1, 2, "H"), molecules.Molecule(2, 5, "O", 2)]
+        game.free_atoms = [molecules.Molecule(2, 3, "H"), molecules.Molecule(3, 6, "O", 2)]
         game.all = [game.molecule] + game.free_atoms
         game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"O", 0, [molecules.Molecule(0,0,"H")])])
         game.bestScore = 10
@@ -66,9 +67,9 @@ class Game:
     def build_level4(game):
         game.board = board.Board()
         game.board.build_board4()
-        game.molecule = molecules.Molecule(1, 3, "H")
+        game.molecule = molecules.Molecule(2, 4, "H")
         game.molecule.root_conn=-1
-        game.free_atoms = [molecules.Molecule(2, 1, "H"), molecules.Molecule(4, 1, "H"), molecules.Molecule(4, 4, "N", 3)]
+        game.free_atoms = [molecules.Molecule(3, 2, "H"), molecules.Molecule(5, 2, "H"), molecules.Molecule(5, 5, "N", 3)]
         game.all = [game.molecule] + game.free_atoms
         game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"N", 0, [molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])])
         game.bestScore = 13
@@ -77,9 +78,9 @@ class Game:
     def build_level5(game):
         game.board = board.Board()
         game.board.build_board5()
-        game.molecule = molecules.Molecule(5, 2, "O", 2)
+        game.molecule = molecules.Molecule(6, 3, "O", 2)
         game.molecule.root_conn=-1
-        game.free_atoms = [molecules.Molecule(2, 3, "H"), molecules.Molecule(4, 5, "H")]
+        game.free_atoms = [molecules.Molecule(3, 4, "H"), molecules.Molecule(5, 6, "H")]
         game.all = [game.molecule] + game.free_atoms
         game.objective = molecules.Molecule(0,0,"O",0,[molecules.Molecule(0,0,"H"), molecules.Molecule(0,0,"H")])
         game.bestScore = 13
@@ -88,9 +89,9 @@ class Game:
     def build_level6(game):
         game.board = board.Board()
         game.board.build_board6()
-        game.molecule = molecules.Molecule(1, 2, "N", 3)
+        game.molecule = molecules.Molecule(2, 3, "N", 3)
         game.molecule.root_conn=-1
-        game.free_atoms = [molecules.Molecule(2, 1, "H"), molecules.Molecule(2, 3, "H"), molecules.Molecule(5, 1, "H")]
+        game.free_atoms = [molecules.Molecule(3, 2, "H"), molecules.Molecule(3, 4, "H"), molecules.Molecule(6, 2, "H")]
         game.all = [game.molecule] + game.free_atoms
         game.objective = molecules.Molecule(0,0,"N",0,[molecules.Molecule(0,0,"H"),molecules.Molecule(0,0,"H"),molecules.Molecule(0,0,"H")])
         game.bestScore = 16
@@ -99,9 +100,9 @@ class Game:
     def build_level7(game):
         game.board = board.Board()
         game.board.build_board7()
-        game.molecule = molecules.Molecule(1, 1, "H")
+        game.molecule = molecules.Molecule(2, 2, "H")
         game.molecule.root_conn=-1
-        game.free_atoms = [molecules.Molecule(1, 4, "H"), molecules.Molecule(5, 1, "O", 2), molecules.Molecule(5, 4, "O", 2)]
+        game.free_atoms = [molecules.Molecule(2, 5, "H"), molecules.Molecule(6, 2, "O", 2), molecules.Molecule(6, 5, "O", 2)]
         game.all = [game.molecule] + game.free_atoms
         game.objective = molecules.Molecule(0,0,"H",0,[molecules.Molecule(0,0,"O", 0,[molecules.Molecule(0,0,"O", 0,[molecules.Molecule(0,0,"H")])])])
         game.bestScore = 18   
@@ -268,6 +269,8 @@ def play(window, game):
                         else:
                             last_move = []
                         undo_move(game, last_move)
+                elif event.key == pygame.K_e:
+                    main.main()
                 molecular_bond(game.molecule, game.free_atoms)
                 break_molecular_bond(game.molecule, game)
 
