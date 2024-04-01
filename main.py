@@ -7,7 +7,7 @@ import game
 import algorithm
 
 # Constants
-WIDTH = 1500
+WIDTH = 1000
 HEIGHT = 700
 BUTTON_WIDTH = 200
 BUTTON_HEIGHT = 50
@@ -16,7 +16,6 @@ BLACK = (0, 0, 0)
 MAINCOLOR = (0, 100, 200)
 GRAY = (128, 128, 128)
 DARKER_GREEN = (95,177,93)
-
 
 pygame.init()
 
