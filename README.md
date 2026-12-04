@@ -1,4 +1,5 @@
-# IA_Proj
+# IA_Proj1
+Part of the [IA-FEUP](https://github.com/AlexTrofalealeo/IA-FEUP) repository.
 
 ## Setup
 
